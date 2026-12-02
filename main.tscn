@@ -1,0 +1,60 @@
+[gd_scene format=4 uid="uid://bok2ec1chg3nm"]
+
+[ext_resource type="Texture2D" uid="uid://cfps1wbwivjig" path="res://tilesets/platforms.png" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://b10ahgpmt1ms8" path="res://entities/blob.tscn" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://cbpcvu0wvnqny" path="res://entities/blob.gd" id="3_h2yge"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0xm2m"]
+texture = ExtResource("1_ig7tw")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+0:0/0/custom_data_1 = true
+0:0/0/custom_data_2 = true
+0:0/0/custom_data_3 = true
+1:0/0 = 0
+1:0/0/custom_data_0 = true
+2:0/0 = 0
+2:0/0/custom_data_1 = true
+3:0/0 = 0
+3:0/0/custom_data_2 = true
+4:0/0 = 0
+4:0/0/custom_data_3 = true
+0:1/0 = 0
+0:1/0/custom_data_0 = true
+0:1/0/custom_data_1 = true
+1:1/0 = 0
+1:1/0/custom_data_1 = true
+1:1/0/custom_data_2 = true
+2:1/0 = 0
+2:1/0/custom_data_2 = true
+2:1/0/custom_data_3 = true
+3:1/0 = 0
+3:1/0/custom_data_0 = true
+3:1/0/custom_data_3 = true
+
+[sub_resource type="TileSet" id="TileSet_jqtoq"]
+custom_data_layer_0/name = "top"
+custom_data_layer_0/type = 1
+custom_data_layer_1/name = "right"
+custom_data_layer_1/type = 1
+custom_data_layer_2/name = "down"
+custom_data_layer_2/type = 1
+custom_data_layer_3/name = "left"
+custom_data_layer_3/type = 1
+sources/0 = SubResource("TileSetAtlasSource_0xm2m")
+
+[node name="Node2D" type="Node2D" unique_id=1200247383]
+
+[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=845160348]
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAABAAAAAAACAAAAAAAAAAEAAAACAAEAAAABAAEAAAABAAIAAAACAAAAAAABAAMAAAACAAAAAAACAAQAAAAAAAEAAAACAAUAAAABAAEAAAABAAUAAAADAAAAAAAAAAUAAAAAAAAAAAD//wUAAAADAAAAAAD+/wUAAAACAAEAAAD+/wQAAAADAAEAAAD//wMAAAAEAAAAAAD//wIAAAAEAAAAAAD+/wEAAAACAAEAAAD+/wAAAAADAAEAAAD//wAAAAABAAAAAAA=")
+tile_set = SubResource("TileSet_jqtoq")
+
+[node name="blob" parent="." unique_id=144153427 node_paths=PackedStringArray("tile_map_layer") instance=ExtResource("2_0xm2m")]
+position = Vector2(8, -8)
+script = ExtResource("3_h2yge")
+attached_starting_position = Vector2i(0, -1)
+tile_map_layer = NodePath("../TileMapLayer")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1103772359]
+offset = Vector2(0, 38.43)
+zoom = Vector2(4, 4)
