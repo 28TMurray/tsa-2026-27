@@ -66,6 +66,7 @@ position = Vector2(40, 40)
 direction = 2
 
 [node name="Button" parent="ButtonDoorManager" unique_id=575227534 node_paths=PackedStringArray("doors") instance=ExtResource("3_5vw27")]
+modulate = Color(1, 0, 0, 1)
 position = Vector2(-56, 88)
 doors = [NodePath("../Door")]
 direction = 2

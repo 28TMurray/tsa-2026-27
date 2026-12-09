@@ -16,7 +16,7 @@ var manager: ButtonDoorManager
 func _ready() -> void:
 	for door in doors:
 		toggled.connect(door.toggle_state)
-		door.self_modulate = self_modulate
+		door.modulate = modulate
 
 	tile_position = manager.environment_layer.local_to_map(manager.environment_layer.to_local(global_position))
 	global_position = manager.environment_layer.to_global(manager.environment_layer.map_to_local(tile_position))
