@@ -34,6 +34,7 @@ var attached_rotation: float:
 
 
 func _ready() -> void:
+	assert(button_door_manager, "Need to set button/door manager")
 	assert(tile_map_layer, "Need to set environment tile map layer")
 	assert(box_manager, "Need to set the box manager layer")
 	position = attached_local_position
@@ -59,8 +60,9 @@ func _process(_delta: float) -> void:
 		try_horizontal_move(-1)
 		handled_action = true
 
-	if handled_action and button_door_manager != null:
+	if handled_action:
 		button_door_manager.check_button_states(attached_position, box_manager.boxes)
+		button_door_manager.win_if_on_door_at(attached_position)
 
 	position = attached_local_position
 	rotation = attached_rotation

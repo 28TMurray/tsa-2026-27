@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://b6gk0vtteoxrh"]
+
+[ext_resource type="Script" uid="uid://beidcbloilcqu" path="res://entities/button_door/win_door.gd" id="1_sojno"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4e6xr"]
+size = Vector2(16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_4e6xr"]
+animations = [{
+"frames": [],
+"loop": 1,
+"name": &"close",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"open",
+"speed": 5.0
+}]
+
+[node name="WinDoor" type="Area2D" unique_id=155394138 node_paths=PackedStringArray("animated_sprite")]
+script = ExtResource("1_sojno")
+open = true
+animated_sprite = NodePath("AnimatedSprite2D")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=825298572]
+shape = SubResource("RectangleShape2D_4e6xr")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1920053987]
+sprite_frames = SubResource("SpriteFrames_4e6xr")
+animation = &"open"

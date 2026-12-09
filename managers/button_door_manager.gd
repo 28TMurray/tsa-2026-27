@@ -76,3 +76,10 @@ func get_closed_game_door_at(tile_position: Vector2i) -> GameDoor:
 		if is_instance_valid(door) and not door.open and door.tile_position == tile_position:
 			return door
 	return null
+	
+func win_if_on_door_at(tile_position: Vector2i) -> WinDoor:
+	for door in win_doors:
+		if is_instance_valid(door) and door.open and door.tile_position == tile_position:
+			door.win()
+	return null
+	
