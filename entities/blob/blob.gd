@@ -3,6 +3,7 @@ class_name Blob
 extends CharacterBody2D
 
 enum Directions { TOP, RIGHT, BOTTOM, LEFT }
+enum AllowsMoveStatus { ALLOW, NONEXISTENT, DENY }
 
 @export var attached_starting_position := Vector2i.ZERO
 @export var starting_direction := Directions.TOP
@@ -10,118 +11,177 @@ enum Directions { TOP, RIGHT, BOTTOM, LEFT }
 
 @export_group("nodes")
 @export var tile_map_layer: TileMapLayer
+@export var box_manager: BoxManager
 
 @onready var attached_direction = starting_direction
-
 @onready var attached_position: Vector2i = attached_starting_position
+
 var attached_local_position: Vector2:
 	get:
 		return tile_map_layer.map_to_local(attached_position)
 
 var attached_rotation: float:
 	get:
-		var attached_rotation = 0
-		
 		match attached_direction:
 			Directions.RIGHT:
-				return PI/2
+				return PI / 2
 			Directions.BOTTOM:
 				return PI
 			Directions.LEFT:
-				return 3*PI/2
+				return 3 * PI / 2
+		return 0.0
 
-		return 0
-		
-
-var attached_tile_data: TileData
 
 func _ready() -> void:
+	assert(tile_map_layer, "Need to set environment tile map layer")
+	assert(box_manager, "Need to set the box manager layer")
 	position = attached_local_position
 	rotation = attached_rotation
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		position = attached_local_position
 		rotation = attached_rotation
 		return
 
-	if Input.is_action_just_pressed("right"):
-		# all these are from the perspective of being the ground normally
-		# `get_rotated_tile_position` and `tile_allows_direction` account for player rotation
-		var forward_tile_data = tile_map_layer.get_cell_tile_data(get_rotated_tile_position(Vector2(1, 0)))
-		var down_forward_tile_data = tile_map_layer.get_cell_tile_data(get_rotated_tile_position(Vector2(1, 1)))
-		var down_tile_data = tile_map_layer.get_cell_tile_data(get_rotated_tile_position(Vector2(0, 1)))
-
-		# facing right, if there's a tile in front, we want to rotate 90 CCW
-		if forward_tile_data and tile_allows_direction(3*PI/2, forward_tile_data):
-			attached_direction = get_rotated_direction(3*PI/2)
-		# facing right, if there's a tile down in front, we want to stay facing right
-		elif down_forward_tile_data and tile_allows_direction(0, down_forward_tile_data):
-			attached_position += Vector2i(Vector2(1, 0).rotated(attached_rotation).round())
-			attached_direction = get_rotated_direction(0)
-		# facing right, if there's a tile below us, we want to rotate 90 CW
-		elif down_tile_data and tile_allows_direction(PI/2, down_tile_data):
-			attached_position += Vector2i(Vector2(1, 1).rotated(attached_rotation).round())
-			attached_direction = get_rotated_direction(PI/2)
-
-	if Input.is_action_just_pressed("left"):
-		# like moving right, but flipped
-		var forward_tile_data = tile_map_layer.get_cell_tile_data(get_rotated_tile_position(Vector2(-1, 0)))
-		var down_forward_tile_data = tile_map_layer.get_cell_tile_data(get_rotated_tile_position(Vector2(-1, 1)))
-		var down_tile_data = tile_map_layer.get_cell_tile_data(get_rotated_tile_position(Vector2(0, 1)))
-
-		if forward_tile_data and tile_allows_direction(PI/2, forward_tile_data):
-			attached_direction = get_rotated_direction(PI/2)
-		elif down_forward_tile_data and tile_allows_direction(0, down_forward_tile_data):
-			attached_position += Vector2i(Vector2(-1, 0).rotated(attached_rotation).round())
-			attached_direction = get_rotated_direction(0)
-		elif down_tile_data and tile_allows_direction(3*PI/2, down_tile_data):
-			attached_position += Vector2i(Vector2(-1, 1).rotated(attached_rotation).round())
-			attached_direction = get_rotated_direction(3*PI/2)
-
 	if Input.is_action_just_pressed("jump"):
-		for tile_distance in range(1, jump_cast_tiles + 1):
-			var jump_tile_data = tile_map_layer.get_cell_tile_data(get_rotated_tile_position(Vector2(0, -tile_distance)))
-			if jump_tile_data and tile_allows_direction(PI, jump_tile_data):
-				attached_position += Vector2i((Vector2(0, -tile_distance) - Vector2(0, -1)).rotated(attached_rotation).round())
-				attached_direction = get_rotated_direction(PI)
-				break
-			
+		try_jump()
+	elif Input.is_action_just_pressed("right"):
+		try_horizontal_move(1)
+	elif Input.is_action_just_pressed("left"):
+		try_horizontal_move(-1)
+
 	position = attached_local_position
 	rotation = attached_rotation
+
+
+func try_horizontal_move(horizontal_direction: int) -> void:
+	var forward_offset := Vector2(horizontal_direction, 0)
+	var down_forward_offset := Vector2(horizontal_direction, 1)
+	var down_offset := Vector2(0, 1)
+	# 90deg CCW if moving right, otherwise 90deg CW if moving left
+	var forward_turn := 3 * PI / 2 if horizontal_direction == 1 else PI / 2
+	# Vice-versa
+	var down_turn := PI / 2 if horizontal_direction == 1 else 3 * PI / 2
+
+	# they shouldnt give me the copy/paste buttons if they didnt want me to use them
+	# (id do this in a loop if i didnt only have three)
+	var status: AllowsMoveStatus
+	
+	status = tile_allows_move(forward_offset, forward_turn)
+	if status == AllowsMoveStatus.DENY:
+		return
+	elif status == AllowsMoveStatus.ALLOW:
+		attached_direction = get_rotated_direction(forward_turn)
+		return
+
+	status = tile_allows_move(down_forward_offset, 0.0)
+	if status == AllowsMoveStatus.DENY:
+		return
+	elif status == AllowsMoveStatus.ALLOW:
+		attached_position += rotate_grid_offset(forward_offset)
+		attached_direction = get_rotated_direction(0.0)
+		return
+
+	status = tile_allows_move(down_offset, down_turn)
+	if status == AllowsMoveStatus.DENY:
+		return
+	elif status == AllowsMoveStatus.ALLOW:
+		attached_position += rotate_grid_offset(down_forward_offset)
+		attached_direction = get_rotated_direction(down_turn)
+		return
+
+		
+func try_jump() -> void:
+	for tile_distance in range(1, jump_cast_tiles + 1):
+		var jump_offset := Vector2(0, -tile_distance)
+		var wall_position := get_rotated_tile_position(jump_offset)
+		var wall_data := tile_map_layer.get_cell_tile_data(wall_position)
+		if wall_data == null:
+			continue
+		if not tile_allows_direction(PI, wall_data):
+			return
+
+		var jump_direction := rotate_grid_offset(Vector2(0, -1))
+		if box_manager != null:
+			attached_position = box_manager.stack_boxes_for_jump(
+				attached_position,
+				wall_position,
+				jump_direction
+			)
+		else:
+			attached_position = wall_position - jump_direction
+		attached_direction = get_rotated_direction(PI)
+		break
+
+
+func tile_allows_move(move_position: Vector2, angle_delta: float) -> AllowsMoveStatus:
+	var world_tile_position := get_rotated_tile_position(move_position)
+	var tile_data := tile_map_layer.get_cell_tile_data(world_tile_position)
+	if not tile_data == null:
+		if tile_allows_direction(angle_delta, tile_data):
+			return AllowsMoveStatus.ALLOW
+		else:
+			return AllowsMoveStatus.DENY
+
+	var box := box_manager.get_box_at(world_tile_position)
+	if box == null:
+		return AllowsMoveStatus.NONEXISTENT
+
+	# Only the forward movement check can initiate a push. Other box contacts
+	# are support/turning surfaces and must leave the box stationary.
+	var is_forward_push := is_zero_approx(move_position.y) and not is_zero_approx(move_position.x)
+	if not is_forward_push:
+		return AllowsMoveStatus.ALLOW
+
+	var push_direction := rotate_grid_offset(move_position).sign()
+	if box_manager.box_should_be_surface(box, push_direction, false):
+		return AllowsMoveStatus.ALLOW
+
+	return box_manager.try_push_box(box, push_direction)
+
 		
 func get_rotated_tile_position(check_offset: Vector2) -> Vector2i:
-	return attached_position + Vector2i(check_offset.rotated(attached_rotation).round())
+	return attached_position + rotate_grid_offset(check_offset)
 
 
-func tile_allows_direction(angle_delta: float, tile_data: TileData):
-	var check_angle = fmod(angle_delta + attached_rotation, 2*PI)
-
-	var direction_string = "top"
-
-	match check_angle:
-		PI:
-			direction_string = "down"
-		PI/2:
-			direction_string = "right"
-		3*PI/2:
-			direction_string = "left"		
-
-	return tile_data.get_custom_data(direction_string)
+func tile_allows_direction(angle_delta: float, tile_data: TileData) -> bool:
+	var direction_string := direction_property(direction_from_angle(angle_delta + attached_rotation))
+	return bool(tile_data.get_custom_data(direction_string))
 
 
-func get_rotated_direction(angle_delta: float):
-	var check_angle = fmod(angle_delta + attached_rotation, 2*PI)
+func get_rotated_direction(angle_delta: float) -> int:
+	var world_direction := direction_from_angle(angle_delta + attached_rotation)
+	match world_direction:
+		Vector2i.UP:
+			return Directions.TOP
+		Vector2i.RIGHT:
+			return Directions.RIGHT
+		Vector2i.DOWN:
+			return Directions.BOTTOM
+		Vector2i.LEFT:
+			return Directions.LEFT
+	return Directions.TOP
 
-	var direction = Directions.TOP
 
-	match check_angle:
-		PI:
-			direction = Directions.BOTTOM
-		PI/2:
-			direction = Directions.RIGHT
-		3*PI/2:
-			direction = Directions.LEFT
+func rotate_grid_offset(offset: Vector2) -> Vector2i:
+	return Vector2i(offset.rotated(attached_rotation).round())
 
-	return direction
+
+func direction_from_angle(angle: float) -> Vector2i:
+	var direction := Vector2.UP.rotated(angle).round()
+	return Vector2i(direction)
+
+
+func direction_property(direction: Vector2i) -> String:
+	match direction:
+		Vector2i.UP:
+			return "top"
+		Vector2i.RIGHT:
+			return "right"
+		Vector2i.DOWN:
+			return "down"
+		Vector2i.LEFT:
+			return "left"
+	return "top"

@@ -1,0 +1,10 @@
+[gd_resource type="TileSet" format=3 uid="uid://3b31lkbraq4g"]
+
+[ext_resource type="PackedScene" uid="uid://itayqujcy4dv" path="res://entities/box/box.tscn" id="1_jsock"]
+
+[sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_272bh"]
+resource_name = "box"
+scenes/1/scene = ExtResource("1_jsock")
+
+[resource]
+sources/0 = SubResource("TileSetScenesCollectionSource_272bh")
