@@ -12,6 +12,7 @@ enum AllowsMoveStatus { ALLOW, NONEXISTENT, DENY }
 @export_group("nodes")
 @export var tile_map_layer: TileMapLayer
 @export var box_manager: BoxManager
+@export var button_door_manager: ButtonDoorManager
 
 @onready var attached_direction = starting_direction
 @onready var attached_position: Vector2i = attached_starting_position
@@ -37,6 +38,8 @@ func _ready() -> void:
 	assert(box_manager, "Need to set the box manager layer")
 	position = attached_local_position
 	rotation = attached_rotation
+	if button_door_manager != null and not Engine.is_editor_hint():
+		button_door_manager.initialize_button_states(attached_position, box_manager.boxes)
 
 
 func _process(_delta: float) -> void:
@@ -45,12 +48,19 @@ func _process(_delta: float) -> void:
 		rotation = attached_rotation
 		return
 
+	var handled_action := false
 	if Input.is_action_just_pressed("jump"):
 		try_jump()
+		handled_action = true
 	elif Input.is_action_just_pressed("right"):
 		try_horizontal_move(1)
+		handled_action = true
 	elif Input.is_action_just_pressed("left"):
 		try_horizontal_move(-1)
+		handled_action = true
+
+	if handled_action and button_door_manager != null:
+		button_door_manager.check_button_states(attached_position, box_manager.boxes)
 
 	position = attached_local_position
 	rotation = attached_rotation
@@ -98,9 +108,12 @@ func try_jump() -> void:
 		var jump_offset := Vector2(0, -tile_distance)
 		var wall_position := get_rotated_tile_position(jump_offset)
 		var wall_data := tile_map_layer.get_cell_tile_data(wall_position)
-		if wall_data == null:
+		var closed_door: GameDoor
+		if button_door_manager != null:
+			closed_door = button_door_manager.get_closed_game_door_at(wall_position)
+		if wall_data == null and closed_door == null:
 			continue
-		if not tile_allows_direction(PI, wall_data):
+		if closed_door == null and not tile_allows_direction(PI, wall_data):
 			return
 
 		var jump_direction := rotate_grid_offset(Vector2(0, -1))
@@ -118,6 +131,10 @@ func try_jump() -> void:
 
 func tile_allows_move(move_position: Vector2, angle_delta: float) -> AllowsMoveStatus:
 	var world_tile_position := get_rotated_tile_position(move_position)
+	if button_door_manager != null and button_door_manager.get_closed_game_door_at(world_tile_position) != null:
+		# A closed game door acts like an environment surface on every side.
+		return AllowsMoveStatus.ALLOW
+
 	var tile_data := tile_map_layer.get_cell_tile_data(world_tile_position)
 	if not tile_data == null:
 		if tile_allows_direction(angle_delta, tile_data):

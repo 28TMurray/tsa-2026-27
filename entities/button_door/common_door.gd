@@ -11,7 +11,9 @@ var tile_position: Vector2i
 var manager: ButtonDoorManager
 	
 func initialize() -> void:
-	animated_sprite.animation = "open" if not open else "close"
+	animated_sprite.sprite_frames.set_animation_loop(&"open", false)
+	animated_sprite.sprite_frames.set_animation_loop(&"close", false)
+	animated_sprite.animation = &"open" if not open else &"close"
 	animated_sprite.frame = 0
 	
 	tile_position = manager.environment_layer.local_to_map(manager.environment_layer.to_local(global_position))
@@ -30,6 +32,6 @@ func initialize() -> void:
 func toggle_state() -> void:
 	open = not open
 	if open:
-		animated_sprite.play("open")
+		animated_sprite.play(&"open")
 	else:
-		animated_sprite.play("close")
+		animated_sprite.play(&"close")

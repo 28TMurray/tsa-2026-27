@@ -61,12 +61,13 @@ script = ExtResource("1_7mycd")
 environment_layer = NodePath("../environment_tile_layer")
 metadata/_custom_type_script = "uid://dbsugyc02ny7l"
 
-[node name="Area2D" parent="ButtonDoorManager" unique_id=543035094 instance=ExtResource("7_272bh")]
-position = Vector2(8, 88)
+[node name="Door" parent="ButtonDoorManager" unique_id=543035094 instance=ExtResource("7_272bh")]
+position = Vector2(40, 40)
 direction = 2
 
-[node name="Area2D2" parent="ButtonDoorManager" unique_id=575227534 instance=ExtResource("3_5vw27")]
-position = Vector2(56, 88)
+[node name="Button" parent="ButtonDoorManager" unique_id=575227534 node_paths=PackedStringArray("doors") instance=ExtResource("3_5vw27")]
+position = Vector2(-56, 88)
+doors = [NodePath("../Door")]
 direction = 2
 
 [node name="box_tile_layer" type="TileMapLayer" parent="." unique_id=922941218 node_paths=PackedStringArray("environment_tile_layer")]
@@ -81,7 +82,7 @@ edge_search_limit = 50
 tile_map_data = PackedByteArray("AAD+/xQAAAAAAAAAAAD//xQAAAAAAAAAAAAAABQAAAAAAAAAAAABABQAAAAAAAAAAAACABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAACAAEAAAADAAAAAAADAAEAAAADAAAAAAAEAAEAAAADAAAAAAAFAAEAAAADAAAAAAAGAAEAAAADAAAAAAAHAAEAAAADAAAAAAACAAMAAAABAAAAAAADAAMAAAABAAAAAAAEAAMAAAABAAAAAAAFAAMAAAABAAAAAAAGAAMAAAABAAAAAAAHAAMAAAABAAAAAAAIAAIAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAHAAAAAAAAAAAAAAD3/wAAAAAAAAAAAAD//wQAAAAAAAAAAAD+/wQAAAAAAAAAAAD9/wQAAAAAAAAAAAD8/wQAAAAAAAAAAAAAAAcAAAAAAAAAAAD//wcAAAAAAAAAAAD+/wcAAAAAAAAAAAD9/wcAAAAAAAAAAAD8/wcAAAAAAAAAAAD7/wcAAAAAAAAAAAD4/wQAAAAAAAAAAAD3/wQAAAAAAAAAAAD2/wQAAAAAAAAAAAD2/wUAAAAAAAAAAAD2/wYAAAAAAAAAAAD2/wcAAAAAAAAAAAD3/wcAAAAAAAAAAAD4/wcAAAAAAAAAAAD5/wcAAAAAAAAAAAD6/wcAAAAAAAAAAAABAAcAAAAAAAAAAAACAAcAAAAAAAAAAAADAAcAAAAAAAAAAAAEAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAGAAcAAAAAAAAAAAAHAAcAAAAAAAAAAAAIAAcAAAAAAAAAAAAIAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAGAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAIAAUAAAAAAAAAAAAIAAYAAAAAAAAAAAD4/wUAAAADAAEAAAD5/wQAAAADAAAAAAA=")
 tile_set = SubResource("TileSet_jqtoq")
 
-[node name="blob" parent="." unique_id=144153427 node_paths=PackedStringArray("tile_map_layer", "box_manager") instance=ExtResource("2_0xm2m")]
+[node name="blob" parent="." unique_id=144153427 node_paths=PackedStringArray("tile_map_layer", "box_manager", "button_door_manager") instance=ExtResource("2_0xm2m")]
 z_index = 2
 position = Vector2(24, 8)
 rotation = 1.5707964
@@ -91,3 +92,4 @@ starting_direction = 1
 jump_cast_tiles = 30
 tile_map_layer = NodePath("../environment_tile_layer")
 box_manager = NodePath("../box_tile_layer")
+button_door_manager = NodePath("../ButtonDoorManager")
