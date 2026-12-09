@@ -1,8 +1,17 @@
 [gd_scene format=4 uid="uid://bok2ec1chg3nm"]
 
 [ext_resource type="Texture2D" uid="uid://cfps1wbwivjig" path="res://tilesets/platforms.png" id="1_ig7tw"]
-[ext_resource type="PackedScene" uid="uid://b10ahgpmt1ms8" path="res://entities/blob.tscn" id="2_0xm2m"]
-[ext_resource type="Script" uid="uid://cbpcvu0wvnqny" path="res://entities/blob.gd" id="3_h2yge"]
+[ext_resource type="PackedScene" uid="uid://itayqujcy4dv" path="res://entities/box/box.tscn" id="1_lquwl"]
+[ext_resource type="PackedScene" uid="uid://b10ahgpmt1ms8" path="res://entities/blob/blob.tscn" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://wwehfkf3pbru" path="res://managers/box_manager.gd" id="2_7mycd"]
+[ext_resource type="Script" uid="uid://cbpcvu0wvnqny" path="res://entities/blob/blob.gd" id="3_h2yge"]
+
+[sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_272bh"]
+resource_name = "box"
+scenes/1/scene = ExtResource("1_lquwl")
+
+[sub_resource type="TileSet" id="TileSet_h2yge"]
+sources/0 = SubResource("TileSetScenesCollectionSource_272bh")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0xm2m"]
 texture = ExtResource("1_ig7tw")
@@ -44,16 +53,22 @@ custom_data_layer_3/type = 1
 sources/0 = SubResource("TileSetAtlasSource_0xm2m")
 
 [node name="Node2D" type="Node2D" unique_id=1200247383]
+metadata/_edit_vertical_guides_ = [-64.0]
 
-[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=845160348]
-tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAABAAAAAAACAAAAAAAAAAEAAAACAAEAAAABAAEAAAABAAIAAAACAAAAAAABAAMAAAACAAAAAAACAAQAAAAAAAEAAAACAAUAAAABAAEAAAABAAUAAAADAAAAAAAAAAUAAAAAAAAAAAD//wUAAAADAAAAAAD+/wUAAAACAAEAAAD+/wQAAAADAAEAAAD//wMAAAAEAAAAAAD//wIAAAAEAAAAAAD+/wEAAAACAAEAAAD+/wAAAAADAAEAAAD//wAAAAABAAAAAAA=")
+[node name="box_tile_layer" type="TileMapLayer" parent="." unique_id=922941218]
+tile_map_data = PackedByteArray("AAACAAAAAAAAAAAAAQADAAAAAAAAAAAAAQAEAAAAAAAAAAAAAQAFAAAAAAAAAAAAAQA=")
+tile_set = SubResource("TileSet_h2yge")
+script = ExtResource("2_7mycd")
+
+[node name="environment_tile_layer" type="TileMapLayer" parent="." unique_id=845160348]
+tile_map_data = PackedByteArray("AAD+/xQAAAAAAAAAAAD//xQAAAAAAAAAAAAAABQAAAAAAAAAAAABABQAAAAAAAAAAAACABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAACAAEAAAADAAAAAAADAAEAAAADAAAAAAAEAAEAAAADAAAAAAAFAAEAAAADAAAAAAAGAAEAAAADAAAAAAAHAAEAAAADAAAAAAACAAMAAAABAAAAAAADAAMAAAABAAAAAAAEAAMAAAABAAAAAAAFAAMAAAABAAAAAAAGAAMAAAABAAAAAAAHAAMAAAABAAAAAAAIAAIAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAA=")
 tile_set = SubResource("TileSet_jqtoq")
 
 [node name="blob" parent="." unique_id=144153427 node_paths=PackedStringArray("tile_map_layer") instance=ExtResource("2_0xm2m")]
 position = Vector2(8, -8)
 script = ExtResource("3_h2yge")
 attached_starting_position = Vector2i(0, -1)
-tile_map_layer = NodePath("../TileMapLayer")
+tile_map_layer = NodePath("../environment_tile_layer")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1103772359]
 offset = Vector2(0, 38.43)

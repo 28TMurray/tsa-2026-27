@@ -6,6 +6,7 @@ enum Directions { TOP, RIGHT, BOTTOM, LEFT }
 
 @export var attached_starting_position := Vector2i.ZERO
 @export var starting_direction := Directions.TOP
+@export var jump_cast_tiles := 10
 
 @export_group("nodes")
 @export var tile_map_layer: TileMapLayer
@@ -78,6 +79,14 @@ func _process(delta: float) -> void:
 		elif down_tile_data and tile_allows_direction(3*PI/2, down_tile_data):
 			attached_position += Vector2i(Vector2(-1, 1).rotated(attached_rotation).round())
 			attached_direction = get_rotated_direction(3*PI/2)
+
+	if Input.is_action_just_pressed("jump"):
+		for tile_distance in range(1, jump_cast_tiles + 1):
+			var jump_tile_data = tile_map_layer.get_cell_tile_data(get_rotated_tile_position(Vector2(0, -tile_distance)))
+			if jump_tile_data and tile_allows_direction(PI, jump_tile_data):
+				attached_position += Vector2i((Vector2(0, -tile_distance) - Vector2(0, -1)).rotated(attached_rotation).round())
+				attached_direction = get_rotated_direction(PI)
+				break
 			
 	position = attached_local_position
 	rotation = attached_rotation
