@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cd0nu0xu7d7sh"
-path="res://.godot/imported/2_2level.png-34d2e363d194c19a32df0eecb9c67c26.ctex"
+uid="uid://cmbfvrmj1o5le"
+path="res://.godot/imported/placeholder_win_door_closed.png-a8a32f8b97d5b125e269fb74a3f4b045.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://planning/2_2level.png"
-dest_files=["res://.godot/imported/2_2level.png-34d2e363d194c19a32df0eecb9c67c26.ctex"]
+source_file="res://entities/button_door/placeholder_win_door_closed.png"
+dest_files=["res://.godot/imported/placeholder_win_door_closed.png-a8a32f8b97d5b125e269fb74a3f4b045.ctex"]
 
 [params]
 

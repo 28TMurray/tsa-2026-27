@@ -27,7 +27,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_xsgou")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"close",
 "speed": 30.0
 }, {
@@ -41,7 +41,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_g0ajb")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"open",
 "speed": 30.0
 }]
@@ -55,9 +55,7 @@ animated_sprite = NodePath("AnimatedSprite2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=865345413]
 sprite_frames = SubResource("SpriteFrames_jqtoq")
-animation = &"close"
-frame = 2
-frame_progress = 0.34554937
+animation = &"open"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1926419776]
 shape = SubResource("RectangleShape2D_jqtoq")

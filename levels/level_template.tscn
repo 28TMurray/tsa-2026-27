@@ -47,7 +47,6 @@ custom_data_layer_3/type = 1
 sources/0 = SubResource("TileSetAtlasSource_0xm2m")
 
 [node name="level" type="Node2D" unique_id=1200247383]
-script = ExtResource("1_gll4f")
 metadata/_edit_vertical_guides_ = [-64.0]
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1103772359]

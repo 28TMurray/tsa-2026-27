@@ -77,9 +77,9 @@ func get_closed_game_door_at(tile_position: Vector2i) -> GameDoor:
 			return door
 	return null
 	
-func win_if_on_door_at(tile_position: Vector2i) -> WinDoor:
+func win_if_on_door_at(tile_position: Vector2i, direction: Blob.Directions) -> WinDoor:
 	for door in win_doors:
-		if is_instance_valid(door) and door.open and door.tile_position == tile_position:
+		if is_instance_valid(door) and door.open and door.tile_position == tile_position and door.direction == direction:
 			door.win()
 	return null
 	

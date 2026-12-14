@@ -1,0 +1,84 @@
+[gd_scene format=4 uid="uid://cd2lnc3jtj1n6"]
+
+[ext_resource type="Script" uid="uid://dbsugyc02ny7l" path="res://managers/button_door_manager.gd" id="1_deujp"]
+[ext_resource type="PackedScene" uid="uid://b6gk0vtteoxrh" path="res://entities/button_door/win_door.tscn" id="2_g5mgy"]
+[ext_resource type="TileSet" uid="uid://3b31lkbraq4g" path="res://entities/box/box_tile_set.tres" id="2_isnoh"]
+[ext_resource type="Script" uid="uid://wwehfkf3pbru" path="res://managers/box_manager.gd" id="3_dyues"]
+[ext_resource type="Texture2D" uid="uid://cfps1wbwivjig" path="res://tilesets/platforms.png" id="4_llbsm"]
+[ext_resource type="PackedScene" uid="uid://b10ahgpmt1ms8" path="res://entities/blob/blob.tscn" id="5_0iydh"]
+[ext_resource type="Script" uid="uid://cbpcvu0wvnqny" path="res://entities/blob/blob.gd" id="6_nuaxy"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0xm2m"]
+texture = ExtResource("4_llbsm")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+0:0/0/custom_data_1 = true
+0:0/0/custom_data_2 = true
+0:0/0/custom_data_3 = true
+1:0/0 = 0
+1:0/0/custom_data_0 = true
+2:0/0 = 0
+2:0/0/custom_data_1 = true
+3:0/0 = 0
+3:0/0/custom_data_2 = true
+4:0/0 = 0
+4:0/0/custom_data_3 = true
+0:1/0 = 0
+0:1/0/custom_data_0 = true
+0:1/0/custom_data_1 = true
+1:1/0 = 0
+1:1/0/custom_data_1 = true
+1:1/0/custom_data_2 = true
+2:1/0 = 0
+2:1/0/custom_data_2 = true
+2:1/0/custom_data_3 = true
+3:1/0 = 0
+3:1/0/custom_data_0 = true
+3:1/0/custom_data_3 = true
+
+[sub_resource type="TileSet" id="TileSet_jqtoq"]
+custom_data_layer_0/name = "top"
+custom_data_layer_0/type = 1
+custom_data_layer_1/name = "right"
+custom_data_layer_1/type = 1
+custom_data_layer_2/name = "down"
+custom_data_layer_2/type = 1
+custom_data_layer_3/name = "left"
+custom_data_layer_3/type = 1
+sources/0 = SubResource("TileSetAtlasSource_0xm2m")
+
+[node name="level" type="Node2D" unique_id=1200247383]
+metadata/_edit_vertical_guides_ = [-64.0]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1103772359]
+zoom = Vector2(4, 4)
+
+[node name="ButtonDoorManager" type="Node" parent="." unique_id=966172658 node_paths=PackedStringArray("environment_layer")]
+script = ExtResource("1_deujp")
+environment_layer = NodePath("../environment_tile_layer")
+metadata/_custom_type_script = "uid://dbsugyc02ny7l"
+
+[node name="WinDoor" parent="ButtonDoorManager" unique_id=155394138 instance=ExtResource("2_g5mgy")]
+position = Vector2(-24, 8)
+direction = 1
+
+[node name="box_tile_layer" type="TileMapLayer" parent="." unique_id=922941218 node_paths=PackedStringArray("environment_tile_layer")]
+z_index = 1
+tile_map_data = PackedByteArray("AAABAP//AAAAAAAAAQA=")
+tile_set = ExtResource("2_isnoh")
+script = ExtResource("3_dyues")
+environment_tile_layer = NodePath("../environment_tile_layer")
+edge_search_limit = 50
+
+[node name="environment_tile_layer" type="TileMapLayer" parent="." unique_id=845160348]
+tile_map_data = PackedByteArray("AAAAAAEAAAAAAAAAAAABAAEAAAAAAAAAAAACAAEAAAAAAAAAAAACAP7/AAAAAAAAAAABAP7/AAADAAAAAAD+////AAAAAAAAAAD//wEAAAAAAAAAAAD+/wEAAAAAAAAAAAD9/wEAAAAAAAAAAAD8/wEAAAAAAAAAAAD8/wAAAAAAAAAAAAD8////AAAAAAAAAAD8//7/AAAAAAAAAAD9//7/AAAAAAAAAAD+//7/AAAAAAAAAAADAP7/AAAAAAAAAAADAP//AAAAAAAAAAADAAAAAAAAAAAAAAADAAEAAAAAAAAAAAD///3/AAADAAAAAAD+//3/AAADAAAAAAD9//3/AAADAAAAAAD8//3/AAADAAAAAAA=")
+tile_set = SubResource("TileSet_jqtoq")
+
+[node name="blob" parent="." unique_id=144153427 node_paths=PackedStringArray("tile_map_layer", "box_manager", "button_door_manager") instance=ExtResource("5_0iydh")]
+z_index = 2
+position = Vector2(-8, 8)
+script = ExtResource("6_nuaxy")
+can_jump = false
+tile_map_layer = NodePath("../environment_tile_layer")
+box_manager = NodePath("../box_tile_layer")
+button_door_manager = NodePath("../ButtonDoorManager")

@@ -1,4 +1,3 @@
-@tool
 class_name Blob
 extends CharacterBody2D
 
@@ -7,7 +6,8 @@ enum AllowsMoveStatus { ALLOW, NONEXISTENT, DENY }
 
 @export var attached_starting_position := Vector2i.ZERO
 @export var starting_direction := Directions.TOP
-@export var jump_cast_tiles := 10
+@export var jump_cast_tiles := 50
+@export var can_jump := true
 
 @export_group("nodes")
 @export var tile_map_layer: TileMapLayer
@@ -44,13 +44,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Engine.is_editor_hint():
-		position = attached_local_position
-		rotation = attached_rotation
-		return
-
 	var handled_action := false
-	if Input.is_action_just_pressed("jump"):
+	if Input.is_action_just_pressed("jump") and can_jump:
 		try_jump()
 		handled_action = true
 	elif Input.is_action_just_pressed("right"):
@@ -62,7 +57,7 @@ func _process(_delta: float) -> void:
 
 	if handled_action:
 		button_door_manager.check_button_states(attached_position, box_manager.boxes)
-		button_door_manager.win_if_on_door_at(attached_position)
+		button_door_manager.win_if_on_door_at(attached_position, attached_direction)
 
 	position = attached_local_position
 	rotation = attached_rotation
