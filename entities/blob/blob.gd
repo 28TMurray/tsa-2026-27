@@ -32,6 +32,8 @@ var attached_rotation: float:
 				return 3 * PI / 2
 		return 0.0
 
+var move_buffer: Array[Vector2]
+var direction_buffer: Array[Directions]
 
 func _ready() -> void:
 	assert(button_door_manager, "Need to set button/door manager")
@@ -44,6 +46,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if AnimationManager.animating: return
+
 	var handled_action := false
 	if event.is_action_pressed("jump") and can_jump:
 		try_jump()
@@ -59,9 +63,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		button_door_manager.check_button_states(attached_position, box_manager.boxes)
 		button_door_manager.win_if_on_door_at(attached_position, attached_direction)
 
-	position = attached_local_position
-	rotation = attached_rotation
+	AnimationManager.queue_move(self, attached_local_position, 0.1, 0)
+	AnimationManager.animations_finished.connect(func(): rotation = attached_rotation, CONNECT_ONE_SHOT)
 
+func pop_buffers():
+	assert(move_buffer.size() == direction_buffer.size(), "Move and direction buffers got mismatched")
+	var move: Vector2 = move_buffer.pop_back()
+	var direction: Directions = direction_buffer.pop_back()
 
 func try_horizontal_move(horizontal_direction: int) -> void:
 	var forward_offset := Vector2(horizontal_direction, 0)
