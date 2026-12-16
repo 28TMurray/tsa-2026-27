@@ -54,7 +54,7 @@ metadata/_edit_vertical_guides_ = [-64.0]
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1103772359]
 offset = Vector2(-6.75, 38.43)
-zoom = Vector2(4, 4)
+zoom = Vector2(2.505, 2.505)
 
 [node name="ButtonDoorManager" type="Node" parent="." unique_id=966172658 node_paths=PackedStringArray("environment_layer")]
 script = ExtResource("1_7mycd")

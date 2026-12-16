@@ -43,15 +43,15 @@ func _ready() -> void:
 		button_door_manager.initialize_button_states(attached_position, box_manager.boxes)
 
 
-func _process(_delta: float) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	var handled_action := false
-	if Input.is_action_just_pressed("jump") and can_jump:
+	if event.is_action_pressed("jump") and can_jump:
 		try_jump()
 		handled_action = true
-	elif Input.is_action_just_pressed("right"):
+	elif event.is_action_pressed("right"):
 		try_horizontal_move(1)
 		handled_action = true
-	elif Input.is_action_just_pressed("left"):
+	elif event.is_action_pressed("left"):
 		try_horizontal_move(-1)
 		handled_action = true
 
