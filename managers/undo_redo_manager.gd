@@ -9,7 +9,6 @@ func save_state() -> void:
 	for node in get_tree().get_nodes_in_group("dynamic"):
 		state.push_back(node.save())
 	states.push_back(state)
-	print(states)
 
 
 func undo() -> void:

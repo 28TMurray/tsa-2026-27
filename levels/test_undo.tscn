@@ -1,0 +1,39 @@
+[gd_scene format=4 uid="uid://cg8pcj2g0blx1"]
+
+[ext_resource type="Script" uid="uid://dbsugyc02ny7l" path="res://managers/button_door_manager.gd" id="1_tpjpf"]
+[ext_resource type="TileSet" uid="uid://3b31lkbraq4g" path="res://entities/box/box_tile_set.tres" id="2_6erhx"]
+[ext_resource type="Script" uid="uid://wwehfkf3pbru" path="res://managers/box_manager.gd" id="3_1uotl"]
+[ext_resource type="TileSet" uid="uid://c3lg8qvpw0shw" path="res://tilesets/environment_tileset.tres" id="4_lvskb"]
+[ext_resource type="PackedScene" uid="uid://b10ahgpmt1ms8" path="res://entities/blob/blob.tscn" id="5_ijo4j"]
+
+[node name="level" type="Node2D" unique_id=1200247383]
+metadata/_edit_vertical_guides_ = [-64.0]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1103772359]
+zoom = Vector2(0.53, 0.53)
+
+[node name="ButtonDoorManager" type="Node" parent="." unique_id=966172658 node_paths=PackedStringArray("environment_layer")]
+script = ExtResource("1_tpjpf")
+environment_layer = NodePath("../environment_tile_layer")
+metadata/_custom_type_script = "uid://dbsugyc02ny7l"
+
+[node name="box_tile_layer" type="TileMapLayer" parent="." unique_id=922941218 node_paths=PackedStringArray("environment_tile_layer") groups=["dynamic"]]
+z_index = 1
+tile_map_data = PackedByteArray("AAABAP//AAAAAAAAAQA=")
+tile_set = ExtResource("2_6erhx")
+script = ExtResource("3_1uotl")
+environment_tile_layer = NodePath("../environment_tile_layer")
+edge_search_limit = 50
+
+[node name="environment_tile_layer" type="TileMapLayer" parent="." unique_id=845160348]
+tile_map_data = PackedByteArray("AAD///7/AAADAAAAAAAAAP7/AAADAAAAAAABAP7/AAADAAAAAAACAP7/AAADAAAAAAADAP7/AAADAAAAAAAEAP7/AAADAAAAAAAFAP7/AAADAAAAAAD+//7/AAADAAAAAAD9//7/AAADAAAAAAD8//7/AAADAAAAAAD7//7/AAADAAAAAAD6//7/AAADAAAAAAA=")
+tile_set = ExtResource("4_lvskb")
+
+[node name="blob" parent="." unique_id=144153427 node_paths=PackedStringArray("tile_map_layer", "box_manager", "button_door_manager") instance=ExtResource("5_ijo4j")]
+z_index = 2
+position = Vector2(8, 8)
+attached_starting_position = Vector2i(0, -1)
+starting_direction = 2
+tile_map_layer = NodePath("../environment_tile_layer")
+box_manager = NodePath("../box_tile_layer")
+button_door_manager = NodePath("../ButtonDoorManager")

@@ -6,7 +6,6 @@
 [ext_resource type="Script" uid="uid://wwehfkf3pbru" path="res://managers/box_manager.gd" id="3_dsbqw"]
 [ext_resource type="Texture2D" uid="uid://cfps1wbwivjig" path="res://tilesets/platforms.png" id="4_nfwiw"]
 [ext_resource type="PackedScene" uid="uid://b10ahgpmt1ms8" path="res://entities/blob/blob.tscn" id="5_wbs13"]
-[ext_resource type="Script" uid="uid://cbpcvu0wvnqny" path="res://entities/blob/blob.gd" id="6_vnsb3"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0xm2m"]
 texture = ExtResource("4_nfwiw")
@@ -80,7 +79,6 @@ tile_set = SubResource("TileSet_jqtoq")
 [node name="blob" parent="." unique_id=144153427 node_paths=PackedStringArray("tile_map_layer", "box_manager", "button_door_manager") instance=ExtResource("5_wbs13")]
 z_index = 2
 position = Vector2(8, 8)
-script = ExtResource("6_vnsb3")
 attached_starting_position = Vector2i(-1, 1)
 tile_map_layer = NodePath("../environment_tile_layer")
 box_manager = NodePath("../box_tile_layer")

@@ -288,3 +288,25 @@ func box_at_planned_position(
 func set_box_position(box: Box, tile_position: Vector2i, time = AnimationManager.default_move_time, delay := 0.0) -> void:
 	box.tile_position = tile_position
 	AnimationManager.queue_move(box, map_to_local(tile_position), time, delay)
+
+
+func save() -> Dictionary:
+	var box_saves: Array[Dictionary]
+	for box in boxes:
+		box_saves.push_back({
+			"node": box,
+			"tile_position": box.tile_position
+		})	
+	
+	return {
+		"node": self,
+		"box_saves": box_saves
+	}
+
+
+func load(state: Dictionary) -> void:
+	for box_save in state["box_saves"]:
+		var box = box_save["node"]
+		box.tile_position = state["tile_position"]
+		box.position = map_to_local(box.tile_position)
+	
