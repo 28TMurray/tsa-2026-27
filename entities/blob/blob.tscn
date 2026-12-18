@@ -27,9 +27,9 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("3_i5gg1")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"inner_corner",
-"speed": 5.0
+"speed": 30.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -52,22 +52,21 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("7_hexd8")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"outer_corner",
-"speed": 5.0
+"speed": 30.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jqtoq"]
 size = Vector2(16, 16)
 
-[node name="blob" type="CharacterBody2D" unique_id=144153427 node_paths=PackedStringArray("normal_animated_sprite", "corner_animated_sprite")]
+[node name="blob" type="CharacterBody2D" unique_id=144153427 node_paths=PackedStringArray("normal_animated_sprite", "corner_animated_sprite") groups=["dynamic"]]
 script = ExtResource("1_yahdp")
 normal_animated_sprite = NodePath("normal")
 corner_animated_sprite = NodePath("outer_corner")
 
 [node name="normal" type="AnimatedSprite2D" parent="." unique_id=818866833]
 sprite_frames = SubResource("SpriteFrames_jqtoq")
-animation = &"move"
 flip_h = true
 
 [node name="outer_corner" type="AnimatedSprite2D" parent="." unique_id=1995599374]

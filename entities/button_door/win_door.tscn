@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://b6gk0vtteoxrh"]
 
 [ext_resource type="Script" uid="uid://beidcbloilcqu" path="res://entities/button_door/win_door.gd" id="1_sojno"]
-[ext_resource type="Texture2D" uid="uid://cmbfvrmj1o5le" path="res://entities/button_door/placeholder_win_door_closed.png" id="2_h4ywi"]
-[ext_resource type="Texture2D" uid="uid://dh7wpc3a3dsql" path="res://entities/button_door/placeholder_win_door_open.png" id="3_2ckd7"]
+[ext_resource type="Texture2D" uid="uid://cuhnnisi5113o" path="res://entities/button_door/backup_win_door/closed.png" id="2_h4ywi"]
+[ext_resource type="Texture2D" uid="uid://dgoccr6jnl721" path="res://entities/button_door/backup_win_door/open.png" id="3_2ckd7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4e6xr"]
 size = Vector2(16, 16)
@@ -35,6 +35,5 @@ animated_sprite = NodePath("AnimatedSprite2D")
 shape = SubResource("RectangleShape2D_4e6xr")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1920053987]
-scale = Vector2(5.36, 8)
 sprite_frames = SubResource("SpriteFrames_4e6xr")
 animation = &"open"

@@ -40,6 +40,7 @@ var held_box: Box
 var last_horizontal_direction := 1
 var pending_push_box: Box
 var pending_push_direction := Vector2i.ZERO
+var animate_movement := true
 
 
 func _process(_delta: float) -> void:
@@ -55,22 +56,33 @@ func _ready() -> void:
 	rotation = attached_rotation
 	if button_door_manager != null and not Engine.is_editor_hint():
 		button_door_manager.initialize_button_states(attached_position, box_manager.boxes)
+	
+	GameStateManager.call_deferred("save_state")
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var action: Callable
+	var action
 	if event.is_action_pressed("jump") and can_jump and is_holding_box() == false:
 		action = try_jump
 	elif event.is_action_pressed("right"):
 		action = try_horizontal_move.bind(1)
 	elif event.is_action_pressed("left"):
 		action = try_horizontal_move.bind(-1)
+	elif event.is_action_pressed("undo"):
+		GameStateManager.undo()
+		button_door_manager.check_button_states(attached_position, box_manager.boxes)
+		box_manager.refresh_boxes()
+		action_buffer.clear()
+		return
 
-	if action and action_buffer.size() < 2:
-		action_buffer.push_back(action)
+	if action is Callable:
+		if action_buffer.size() < 2:
+			action_buffer.push_back(action)
 		
-	if not AnimationManager.animating:
-		pop_buffers()
+		if not AnimationManager.animating:
+			
+			pop_buffers()
+
 
 
 func update_held_box() -> void:
@@ -99,20 +111,33 @@ func pop_buffers():
 
 	# Do the action and all its side effects
 	action_buffer.pop_front().call()
+	GameStateManager.save_state()
 
 	# Queue the animation
-	AnimationManager.queue_move(self, attached_local_position, AnimationManager.default_move_time, 0)
+	if animate_movement:
+		AnimationManager.queue_move(self, attached_local_position, AnimationManager.default_move_time, 0)
+	else:
+		AnimationManager.queue_move(self, attached_local_position, 0, AnimationManager.default_move_time)
 
 	# After effects of the move
 	AnimationManager.animations_finished.connect(
 		func():
-			rotation = attached_rotation
 			button_door_manager.check_button_states(attached_position, box_manager.boxes)
 			button_door_manager.win_if_on_door_at(attached_position, attached_direction)
+			animate_movement = true
+			rotation = attached_rotation
+			normal_animated_sprite.play(&"default")
 			# Continue to the next action
 			pop_buffers(),
 		CONNECT_ONE_SHOT
 	)
+	
+	var reset_helper = func():
+			normal_animated_sprite.visible = true
+			corner_animated_sprite.visible = false
+
+	normal_animated_sprite.animation_finished.connect(reset_helper, CONNECT_ONE_SHOT)
+	corner_animated_sprite.animation_finished.connect(reset_helper, CONNECT_ONE_SHOT)
 	
 # This is like 75% AI generated slop that keeps polluting
 # the class with a bunch of functions that i dont care to
@@ -145,6 +170,7 @@ func try_horizontal_move(horizontal_direction: int) -> void:
 			if not move_held_box_to(holding_box, box_target):
 				return
 		attached_direction = get_rotated_direction(forward_turn)
+		normal_animated_sprite.play(&"inner_corner")
 		record_horizontal_success(horizontal_direction)
 		return
 
@@ -167,6 +193,7 @@ func try_horizontal_move(horizontal_direction: int) -> void:
 			return
 		attached_position += rotate_grid_offset(forward_offset)
 		attached_direction = get_rotated_direction(0.0)
+		normal_animated_sprite.play(&"move")
 		record_horizontal_success(horizontal_direction)
 		return
 
@@ -187,11 +214,20 @@ func try_horizontal_move(horizontal_direction: int) -> void:
 			return
 		attached_position = next_position
 		attached_direction = next_direction
+
+		normal_animated_sprite.visible = false
+		corner_animated_sprite.visible = true
+		animate_movement = false
+		corner_animated_sprite.play(&"outer_corner")
 		record_horizontal_success(horizontal_direction)
 
 
 func record_horizontal_success(horizontal_direction: int) -> void:
 	if not is_holding_box():
+		if horizontal_direction != last_horizontal_direction:
+			normal_animated_sprite.flip_h = !normal_animated_sprite.flip_h
+			corner_animated_sprite.flip_h = !corner_animated_sprite.flip_h
+			corner_animated_sprite.offset.x = -corner_animated_sprite.offset.x
 		last_horizontal_direction = horizontal_direction
 
 
@@ -273,15 +309,13 @@ func try_jump() -> void:
 			return
 
 		var jump_direction := rotate_grid_offset(Vector2(0, -1))
-		if box_manager != null:
-			attached_position = box_manager.stack_boxes_for_jump(
-				attached_position,
-				wall_position,
-				jump_direction
-			)
-		else:
-			attached_position = wall_position - jump_direction
+		attached_position = box_manager.stack_boxes_for_jump(
+			attached_position,
+			wall_position,
+			jump_direction
+		)
 		attached_direction = get_rotated_direction(PI)
+		record_horizontal_success(-last_horizontal_direction)
 		break
 
 
@@ -364,3 +398,21 @@ func direction_property(direction: Vector2i) -> String:
 		Vector2i.LEFT:
 			return "left"
 	return "top"
+
+
+func save() -> Dictionary:
+	return {
+		"node": self,
+		"attached_position": attached_position,
+		"attached_direction": attached_direction	
+	}
+
+
+func load(state: Dictionary) -> void:
+	attached_position = state["attached_position"]
+	attached_direction = state["attached_direction"]
+	position = attached_local_position
+	rotation = attached_rotation
+
+	button_door_manager.call_deferred("check_button_states", attached_position, box_manager.boxes)
+	box_manager.call_deferred("refresh_boxes")

@@ -19,7 +19,7 @@ environment_layer = NodePath("../environment_tile_layer")
 metadata/_custom_type_script = "uid://dbsugyc02ny7l"
 
 [node name="WinDoor" parent="ButtonDoorManager" unique_id=155394138 instance=ExtResource("2_c4pne")]
-position = Vector2(704, -448)
+position = Vector2(704, -447)
 next_scene_path = "uid://driroqapjsutm"
 direction = 3
 

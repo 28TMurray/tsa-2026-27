@@ -1,59 +1,18 @@
 [gd_scene format=4 uid="uid://bok2ec1chg3nm"]
 
 [ext_resource type="Script" uid="uid://dbsugyc02ny7l" path="res://managers/button_door_manager.gd" id="1_7mycd"]
-[ext_resource type="Texture2D" uid="uid://cfps1wbwivjig" path="res://tilesets/platforms.png" id="1_ig7tw"]
 [ext_resource type="TileSet" uid="uid://3b31lkbraq4g" path="res://entities/box/box_tile_set.tres" id="1_lquwl"]
 [ext_resource type="PackedScene" uid="uid://b10ahgpmt1ms8" path="res://entities/blob/blob.tscn" id="2_0xm2m"]
 [ext_resource type="Script" uid="uid://wwehfkf3pbru" path="res://managers/box_manager.gd" id="2_7mycd"]
 [ext_resource type="PackedScene" uid="uid://bsv6k28j50ik1" path="res://entities/button_door/game_button.tscn" id="3_5vw27"]
-[ext_resource type="Script" uid="uid://cbpcvu0wvnqny" path="res://entities/blob/blob.gd" id="3_h2yge"]
+[ext_resource type="TileSet" uid="uid://c3lg8qvpw0shw" path="res://tilesets/environment_tileset.tres" id="6_272bh"]
 [ext_resource type="PackedScene" uid="uid://dy0ow42l1871l" path="res://entities/button_door/game_door.tscn" id="7_272bh"]
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0xm2m"]
-texture = ExtResource("1_ig7tw")
-0:0/0 = 0
-0:0/0/custom_data_0 = true
-0:0/0/custom_data_1 = true
-0:0/0/custom_data_2 = true
-0:0/0/custom_data_3 = true
-1:0/0 = 0
-1:0/0/custom_data_0 = true
-2:0/0 = 0
-2:0/0/custom_data_1 = true
-3:0/0 = 0
-3:0/0/custom_data_2 = true
-4:0/0 = 0
-4:0/0/custom_data_3 = true
-0:1/0 = 0
-0:1/0/custom_data_0 = true
-0:1/0/custom_data_1 = true
-1:1/0 = 0
-1:1/0/custom_data_1 = true
-1:1/0/custom_data_2 = true
-2:1/0 = 0
-2:1/0/custom_data_2 = true
-2:1/0/custom_data_3 = true
-3:1/0 = 0
-3:1/0/custom_data_0 = true
-3:1/0/custom_data_3 = true
-
-[sub_resource type="TileSet" id="TileSet_jqtoq"]
-custom_data_layer_0/name = "top"
-custom_data_layer_0/type = 1
-custom_data_layer_1/name = "right"
-custom_data_layer_1/type = 1
-custom_data_layer_2/name = "down"
-custom_data_layer_2/type = 1
-custom_data_layer_3/name = "left"
-custom_data_layer_3/type = 1
-sources/0 = SubResource("TileSetAtlasSource_0xm2m")
 
 [node name="Node2D" type="Node2D" unique_id=1200247383]
 metadata/_edit_vertical_guides_ = [-64.0]
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1103772359]
-offset = Vector2(-6.75, 38.43)
-zoom = Vector2(2.505, 2.505)
+zoom = Vector2(0.295, 0.295)
 
 [node name="ButtonDoorManager" type="Node" parent="." unique_id=966172658 node_paths=PackedStringArray("environment_layer")]
 script = ExtResource("1_7mycd")
@@ -61,12 +20,12 @@ environment_layer = NodePath("../environment_tile_layer")
 metadata/_custom_type_script = "uid://dbsugyc02ny7l"
 
 [node name="Door" parent="ButtonDoorManager" unique_id=543035094 instance=ExtResource("7_272bh")]
-position = Vector2(40, 40)
+position = Vector2(316, 335)
 direction = 2
 
 [node name="Button" parent="ButtonDoorManager" unique_id=575227534 node_paths=PackedStringArray("doors") instance=ExtResource("3_5vw27")]
 modulate = Color(1, 0, 0, 1)
-position = Vector2(-56, 88)
+position = Vector2(-453, 690)
 doors = [NodePath("../Door")]
 direction = 2
 
@@ -80,13 +39,12 @@ edge_search_limit = 50
 
 [node name="environment_tile_layer" type="TileMapLayer" parent="." unique_id=845160348]
 tile_map_data = PackedByteArray("AAD+/xQAAAAAAAAAAAD//xQAAAAAAAAAAAAAABQAAAAAAAAAAAABABQAAAAAAAAAAAACABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAACAAEAAAADAAAAAAADAAEAAAADAAAAAAAEAAEAAAADAAAAAAAFAAEAAAADAAAAAAAGAAEAAAADAAAAAAAHAAEAAAADAAAAAAACAAMAAAABAAAAAAADAAMAAAABAAAAAAAEAAMAAAABAAAAAAAFAAMAAAABAAAAAAAGAAMAAAABAAAAAAAHAAMAAAABAAAAAAAIAAIAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAHAAAAAAAAAAAAAAD3/wAAAAAAAAAAAAD//wQAAAAAAAAAAAD+/wQAAAAAAAAAAAD9/wQAAAAAAAAAAAD8/wQAAAAAAAAAAAAAAAcAAAAAAAAAAAD//wcAAAAAAAAAAAD+/wcAAAAAAAAAAAD9/wcAAAAAAAAAAAD8/wcAAAAAAAAAAAD7/wcAAAAAAAAAAAD4/wQAAAAAAAAAAAD3/wQAAAAAAAAAAAD2/wQAAAAAAAAAAAD2/wUAAAAAAAAAAAD2/wYAAAAAAAAAAAD2/wcAAAAAAAAAAAD3/wcAAAAAAAAAAAD4/wcAAAAAAAAAAAD5/wcAAAAAAAAAAAD6/wcAAAAAAAAAAAABAAcAAAAAAAAAAAACAAcAAAAAAAAAAAADAAcAAAAAAAAAAAAEAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAGAAcAAAAAAAAAAAAHAAcAAAAAAAAAAAAIAAcAAAAAAAAAAAAIAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAGAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAIAAUAAAAAAAAAAAAIAAYAAAAAAAAAAAD4/wUAAAAAAAAAAAA=")
-tile_set = SubResource("TileSet_jqtoq")
+tile_set = ExtResource("6_272bh")
 
 [node name="blob" parent="." unique_id=144153427 node_paths=PackedStringArray("tile_map_layer", "box_manager", "button_door_manager") instance=ExtResource("2_0xm2m")]
 z_index = 2
 position = Vector2(24, 8)
 rotation = 1.5707964
-script = ExtResource("3_h2yge")
 attached_starting_position = Vector2i(1, 0)
 starting_direction = 1
 jump_cast_tiles = 30

@@ -1,31 +1,21 @@
 [gd_scene format=3 uid="uid://dy0ow42l1871l"]
 
 [ext_resource type="Script" uid="uid://c0ovkv822hx0q" path="res://entities/button_door/game_door.gd" id="1_7cs8i"]
-[ext_resource type="Texture2D" uid="uid://bb1mfw3nod5kn" path="res://entities/button_door/placeholder_game_door.png" id="2_rqfxh"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_g0ajb"]
-atlas = ExtResource("2_rqfxh")
-region = Rect2(48, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_gk2tu"]
-atlas = ExtResource("2_rqfxh")
-region = Rect2(32, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_xsgou"]
-atlas = ExtResource("2_rqfxh")
-region = Rect2(0, 0, 16, 16)
+[ext_resource type="Texture2D" uid="uid://dsi1ij2ofh0s" path="res://entities/button_door/backup_game_door/open0002.png" id="2_gk2tu"]
+[ext_resource type="Texture2D" uid="uid://ejd180de4y4i" path="res://entities/button_door/backup_game_door/open0001.png" id="3_xsgou"]
+[ext_resource type="Texture2D" uid="uid://c7yqjuskrxn43" path="res://entities/button_door/backup_game_door/open0000.png" id="4_lolop"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jqtoq"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_g0ajb")
+"texture": ExtResource("2_gk2tu")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_gk2tu")
+"texture": ExtResource("3_xsgou")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_xsgou")
+"texture": ExtResource("4_lolop")
 }],
 "loop": 0,
 "name": &"close",
@@ -33,13 +23,13 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_xsgou")
+"texture": ExtResource("4_lolop")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_gk2tu")
+"texture": ExtResource("3_xsgou")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_g0ajb")
+"texture": ExtResource("2_gk2tu")
 }],
 "loop": 0,
 "name": &"open",
@@ -54,7 +44,6 @@ script = ExtResource("1_7cs8i")
 animated_sprite = NodePath("AnimatedSprite2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=865345413]
-scale = Vector2(8, 8)
 sprite_frames = SubResource("SpriteFrames_jqtoq")
 animation = &"open"
 
