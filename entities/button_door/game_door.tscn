@@ -47,13 +47,14 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jqtoq"]
-size = Vector2(16, 16)
+size = Vector2(128, 128)
 
 [node name="Area2D" type="Area2D" unique_id=543035094 node_paths=PackedStringArray("animated_sprite")]
 script = ExtResource("1_7cs8i")
 animated_sprite = NodePath("AnimatedSprite2D")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=865345413]
+scale = Vector2(8, 8)
 sprite_frames = SubResource("SpriteFrames_jqtoq")
 animation = &"open"
 

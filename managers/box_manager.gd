@@ -4,6 +4,8 @@ extends TileMapLayer
 @export var environment_tile_layer: TileMapLayer
 @export_range(1, 1000, 1) var edge_search_limit := 100
 
+var button_door_manager: ButtonDoorManager
+
 var boxes: Array[Box] = []
 
 const DIRECTIONS := [
@@ -42,9 +44,66 @@ func box_should_be_surface(box: Box, push_direction: Vector2i, is_being_walked_o
 	return environment_surface_at(box.tile_position + push_direction, -push_direction)
 
 
-# wow this is horrid and overcomplicated. Thanks AI.
-# TODO clean this up some other time
-func try_push_box(box: Box, push_direction: Vector2i) -> Blob.AllowsMoveStatus:
+func try_push_box(
+	box: Box,
+	push_direction: Vector2i,
+	blocked_is_denied := false
+) -> Blob.AllowsMoveStatus:
+	var plan := plan_push_box(box, push_direction, blocked_is_denied)
+	var status: Blob.AllowsMoveStatus = plan.status
+	if status != Blob.AllowsMoveStatus.NONEXISTENT:
+		return status
+
+	commit_push_plan(plan)
+	return status
+
+
+func can_push_box(
+	box: Box,
+	push_direction: Vector2i,
+	blocked_is_denied := false
+) -> Blob.AllowsMoveStatus:
+	return plan_push_box(box, push_direction, blocked_is_denied).status
+
+
+func can_move_held_box_one_tile(box: Box, move_direction: Vector2i) -> Blob.AllowsMoveStatus:
+	if box == null or not is_instance_valid(box):
+		return Blob.AllowsMoveStatus.DENY
+	if abs(move_direction.x) + abs(move_direction.y) != 1:
+		return Blob.AllowsMoveStatus.DENY
+
+	var destination := box.tile_position + move_direction
+	if intersects_environment_wall(destination, move_direction):
+		return Blob.AllowsMoveStatus.DENY
+
+	var blocking_box := get_box_at(destination)
+	if blocking_box == null:
+		return Blob.AllowsMoveStatus.NONEXISTENT
+	return can_push_box(blocking_box, move_direction, true)
+
+
+func try_move_held_box_one_tile(box: Box, move_direction: Vector2i) -> bool:
+	if can_move_held_box_one_tile(box, move_direction) != Blob.AllowsMoveStatus.NONEXISTENT:
+		return false
+
+	var destination := box.tile_position + move_direction
+	var blocking_box := get_box_at(destination)
+	if blocking_box != null:
+		if try_push_box(blocking_box, move_direction, true) != Blob.AllowsMoveStatus.NONEXISTENT:
+			return false
+
+	set_box_position(box, destination)
+	return true
+
+
+func plan_push_box(
+	box: Box,
+	push_direction: Vector2i,
+	blocked_is_denied := false
+) -> Dictionary:
+	if box == null or not is_instance_valid(box):
+		return {"status": Blob.AllowsMoveStatus.DENY, "positions": {}}
+
 	# Gather the line of boxes in the push direction. Side-adjacent boxes are
 	# deliberately excluded: they are not part of this push.
 	var push_chain: Array[Box] = [box]
@@ -56,6 +115,7 @@ func try_push_box(box: Box, push_direction: Vector2i) -> Blob.AllowsMoveStatus:
 		next_box = get_box_at(next_position)
 
 	var planned_positions: Dictionary = {}
+	var blocked_status := Blob.AllowsMoveStatus.DENY if blocked_is_denied else Blob.AllowsMoveStatus.ALLOW
 
 	# Resolve from the front of the chain backwards, so each box can stop
 	# adjacent to the final position of the box ahead of it.
@@ -64,7 +124,7 @@ func try_push_box(box: Box, push_direction: Vector2i) -> Blob.AllowsMoveStatus:
 		var proposed_position := chain_box.tile_position + push_direction
 
 		if intersects_environment_wall(proposed_position, push_direction):
-			return Blob.AllowsMoveStatus.ALLOW
+			return {"status": blocked_status, "positions": {}}
 
 		var resolution := resolve_pushed_position(
 			proposed_position,
@@ -74,17 +134,23 @@ func try_push_box(box: Box, push_direction: Vector2i) -> Blob.AllowsMoveStatus:
 		)
 		match resolution.status:
 			"surface":
-				return Blob.AllowsMoveStatus.ALLOW
+				return {"status": blocked_status, "positions": {}}
 			"deny":
-				return Blob.AllowsMoveStatus.DENY
+				return {"status": Blob.AllowsMoveStatus.DENY, "positions": {}}
 			"position":
 				planned_positions[chain_box] = resolution.position
 
-	# Commit after each has been checked
-	for chain_box in push_chain:
-		set_box_position(chain_box, planned_positions[chain_box])
+	return {
+		"status": Blob.AllowsMoveStatus.NONEXISTENT,
+		"positions": planned_positions,
+	}
 
-	return Blob.AllowsMoveStatus.NONEXISTENT
+
+func commit_push_plan(plan: Dictionary) -> void:
+	var planned_positions: Dictionary = plan.get("positions", {})
+	for box: Box in planned_positions:
+		if is_instance_valid(box):
+			set_box_position(box, planned_positions[box])
 
 
 func stack_boxes_for_jump(
@@ -110,8 +176,8 @@ func stack_boxes_for_jump(
 		var target_position := wall_position - jump_direction * (boxes_between.size() - stack_index)
 		# calculate delay and travel time
 		var delay_distance = boxes_distances[stack_index] - 1 - stack_index
-		var delay_time = (delay_distance as float)/player_distance * 0.1
-		var travel_time = 0.1 - delay_time
+		var delay_time = (delay_distance as float)/player_distance * AnimationManager.default_move_time
+		var travel_time = AnimationManager.default_move_time - delay_time
 		set_box_position(boxes_between[stack_index], target_position, travel_time, delay_time)
 
 	# player ends up at the end of the stack
@@ -178,6 +244,8 @@ func environment_surface_at(tile_position: Vector2i, facing_direction: Vector2i)
 
 
 func intersects_environment_wall(tile_position: Vector2i, movement_direction: Vector2i) -> bool:
+	if button_door_manager != null and button_door_manager.get_closed_game_door_at(tile_position) != null:
+		return true
 	var tile_data := environment_tile_layer.get_cell_tile_data(tile_position)
 	return tile_data != null
 
@@ -217,6 +285,6 @@ func box_at_planned_position(
 	return false
 
 
-func set_box_position(box: Box, tile_position: Vector2i, time := 0.1, delay := 0.0) -> void:
+func set_box_position(box: Box, tile_position: Vector2i, time = AnimationManager.default_move_time, delay := 0.0) -> void:
 	box.tile_position = tile_position
 	AnimationManager.queue_move(box, map_to_local(tile_position), time, delay)

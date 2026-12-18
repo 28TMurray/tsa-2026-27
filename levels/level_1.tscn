@@ -4,48 +4,8 @@
 [ext_resource type="TileSet" uid="uid://3b31lkbraq4g" path="res://entities/box/box_tile_set.tres" id="2_gwceb"]
 [ext_resource type="PackedScene" uid="uid://b6gk0vtteoxrh" path="res://entities/button_door/win_door.tscn" id="2_l53as"]
 [ext_resource type="Script" uid="uid://wwehfkf3pbru" path="res://managers/box_manager.gd" id="3_l53as"]
-[ext_resource type="Texture2D" uid="uid://cfps1wbwivjig" path="res://tilesets/platforms.png" id="4_3sk1a"]
 [ext_resource type="PackedScene" uid="uid://b10ahgpmt1ms8" path="res://entities/blob/blob.tscn" id="5_08mmt"]
-[ext_resource type="Script" uid="uid://cbpcvu0wvnqny" path="res://entities/blob/blob.gd" id="6_5ot28"]
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0xm2m"]
-texture = ExtResource("4_3sk1a")
-0:0/0 = 0
-0:0/0/custom_data_0 = true
-0:0/0/custom_data_1 = true
-0:0/0/custom_data_2 = true
-0:0/0/custom_data_3 = true
-1:0/0 = 0
-1:0/0/custom_data_0 = true
-2:0/0 = 0
-2:0/0/custom_data_1 = true
-3:0/0 = 0
-3:0/0/custom_data_2 = true
-4:0/0 = 0
-4:0/0/custom_data_3 = true
-0:1/0 = 0
-0:1/0/custom_data_0 = true
-0:1/0/custom_data_1 = true
-1:1/0 = 0
-1:1/0/custom_data_1 = true
-1:1/0/custom_data_2 = true
-2:1/0 = 0
-2:1/0/custom_data_2 = true
-2:1/0/custom_data_3 = true
-3:1/0 = 0
-3:1/0/custom_data_0 = true
-3:1/0/custom_data_3 = true
-
-[sub_resource type="TileSet" id="TileSet_jqtoq"]
-custom_data_layer_0/name = "top"
-custom_data_layer_0/type = 1
-custom_data_layer_1/name = "right"
-custom_data_layer_1/type = 1
-custom_data_layer_2/name = "down"
-custom_data_layer_2/type = 1
-custom_data_layer_3/name = "left"
-custom_data_layer_3/type = 1
-sources/0 = SubResource("TileSetAtlasSource_0xm2m")
+[ext_resource type="TileSet" uid="uid://c3lg8qvpw0shw" path="res://tilesets/environment_tileset.tres" id="5_btoec"]
 
 [node name="level" type="Node2D" unique_id=1200247383]
 metadata/_edit_vertical_guides_ = [-64.0]
@@ -59,7 +19,7 @@ environment_layer = NodePath("../environment_tile_layer")
 metadata/_custom_type_script = "uid://dbsugyc02ny7l"
 
 [node name="WinDoor" parent="ButtonDoorManager" unique_id=155394138 instance=ExtResource("2_l53as")]
-position = Vector2(-24, 56)
+position = Vector2(-192, 448)
 next_scene_path = "uid://d2dsb86yq6i6k"
 direction = 1
 
@@ -72,12 +32,11 @@ edge_search_limit = 50
 
 [node name="environment_tile_layer" type="TileMapLayer" parent="." unique_id=845160348]
 tile_map_data = PackedByteArray("AAD8//z/AAADAAAAAAD9//z/AAAAAAAAAAD9////AAAAAAAAAAD9/wAAAAAAAAAAAAD+//z/AAAAAAAAAAD+////AAAAAAAAAAD+/wAAAAAAAAAAAAD+/wQAAAAAAAAAAAD///z/AAAAAAAAAAD///3/AAAAAAAAAAD//wQAAAAAAAAAAAAAAPz/AAAAAAAAAAAAAP3/AAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAABAPz/AAAAAAAAAAABAP3/AAAAAAAAAAABAAIAAAAAAAAAAAABAAMAAAAAAAAAAAABAAQAAAAAAAAAAAACAPz/AAAAAAAAAAACAP3/AAAAAAAAAAACAAIAAAAAAAAAAAACAAMAAAAAAAAAAAACAAQAAAAAAAAAAAADAPz/AAAAAAAAAAADAP3/AAAAAAAAAAADAP7/AAAAAAAAAAADAAIAAAAAAAAAAAADAAMAAAAAAAAAAAADAAQAAAAAAAAAAAAEAPz/AAAAAAAAAAAEAP3/AAAAAAAAAAAEAP7/AAAAAAAAAAAEAP//AAAAAAAAAAAEAAAAAAAAAAAAAAAEAAEAAAAAAAAAAAAEAAIAAAAAAAAAAAAEAAMAAAAAAAAAAAAEAAQAAAAAAAAAAAAFAPz/AAAAAAAAAAAFAP3/AAAAAAAAAAAFAP7/AAAAAAAAAAAFAP//AAAAAAAAAAAFAAAAAAAAAAAAAAAFAAEAAAAAAAAAAAAFAAIAAAAAAAAAAAAFAAMAAAAAAAAAAAAFAAQAAAAAAAAAAAAGAPz/AAAAAAAAAAAGAP3/AAAAAAAAAAAGAP7/AAAAAAAAAAAGAP//AAAAAAAAAAAGAAAAAAAAAAAAAAAGAAEAAAAAAAAAAAAGAAIAAAAAAAAAAAAGAAMAAAAAAAAAAAAGAAQAAAAAAAAAAAD///7/AAAAAAAAAAD/////AAAAAAAAAAD//wAAAAAAAAAAAAAAAP7/AAAAAAAAAAABAP7/AAAAAAAAAAACAP7/AAAAAAAAAAD9/wMAAAACAAAAAAD9/wQAAAACAAAAAAA=")
-tile_set = SubResource("TileSet_jqtoq")
+tile_set = ExtResource("5_btoec")
 
 [node name="blob" parent="." unique_id=144153427 node_paths=PackedStringArray("tile_map_layer", "box_manager", "button_door_manager") instance=ExtResource("5_08mmt")]
 z_index = 2
 position = Vector2(8, 8)
-script = ExtResource("6_5ot28")
 attached_starting_position = Vector2i(-2, -3)
 starting_direction = 2
 can_jump = false

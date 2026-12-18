@@ -7,4 +7,5 @@ resource_name = "box"
 scenes/1/scene = ExtResource("1_jsock")
 
 [resource]
+tile_size = Vector2i(128, 128)
 sources/0 = SubResource("TileSetScenesCollectionSource_272bh")

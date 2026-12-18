@@ -35,6 +35,6 @@ animated_sprite = NodePath("AnimatedSprite2D")
 shape = SubResource("RectangleShape2D_4e6xr")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1920053987]
-scale = Vector2(0.67, 1)
+scale = Vector2(5.36, 8)
 sprite_frames = SubResource("SpriteFrames_4e6xr")
 animation = &"open"

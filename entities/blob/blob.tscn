@@ -1,14 +1,85 @@
 [gd_scene format=3 uid="uid://b10ahgpmt1ms8"]
 
 [ext_resource type="Texture2D" uid="uid://cbaeoph6reoan" path="res://icon.svg" id="1_iplyg"]
+[ext_resource type="Texture2D" uid="uid://krdwlhvdybfw" path="res://entities/blob/backup_animation/idle0000.png" id="1_mjpxu"]
+[ext_resource type="Script" uid="uid://cbpcvu0wvnqny" path="res://entities/blob/blob.gd" id="1_yahdp"]
+[ext_resource type="Texture2D" uid="uid://b5uy1cye8ewa0" path="res://entities/blob/backup_animation/inner_move0000.png" id="2_yahdp"]
+[ext_resource type="Texture2D" uid="uid://wsnrh4m821a7" path="res://entities/blob/backup_animation/inner_move0001.png" id="3_i5gg1"]
+[ext_resource type="Texture2D" uid="uid://ceqyyo715qv8y" path="res://entities/blob/backup_animation/move0000.png" id="4_5pp6x"]
+[ext_resource type="Texture2D" uid="uid://doiogaslt0dmk" path="res://entities/blob/backup_animation/move0001.png" id="5_4dj87"]
+[ext_resource type="Texture2D" uid="uid://b118vvs5dp0g4" path="res://entities/blob/backup_animation/outer_corner0000.png" id="6_eoacs"]
+[ext_resource type="Texture2D" uid="uid://cyxgj2q817dyp" path="res://entities/blob/backup_animation/outer_corner0001.png" id="7_hexd8"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jqtoq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_mjpxu")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_yahdp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_i5gg1")
+}],
+"loop": 1,
+"name": &"inner_corner",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_5pp6x")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_4dj87")
+}],
+"loop": 0,
+"name": &"move",
+"speed": 30.0
+}]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_4v6xk"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_eoacs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_hexd8")
+}],
+"loop": 1,
+"name": &"outer_corner",
+"speed": 5.0
+}]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jqtoq"]
 size = Vector2(16, 16)
 
-[node name="blob" type="CharacterBody2D" unique_id=144153427]
+[node name="blob" type="CharacterBody2D" unique_id=144153427 node_paths=PackedStringArray("normal_animated_sprite", "corner_animated_sprite")]
+script = ExtResource("1_yahdp")
+normal_animated_sprite = NodePath("normal")
+corner_animated_sprite = NodePath("outer_corner")
+
+[node name="normal" type="AnimatedSprite2D" parent="." unique_id=818866833]
+sprite_frames = SubResource("SpriteFrames_jqtoq")
+animation = &"move"
+flip_h = true
+
+[node name="outer_corner" type="AnimatedSprite2D" parent="." unique_id=1995599374]
+visible = false
+sprite_frames = SubResource("SpriteFrames_4v6xk")
+animation = &"outer_corner"
+frame_progress = 0.27762878
+offset = Vector2(64, 64)
+flip_h = true
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2089606307]
-scale = Vector2(0.125, 0.125)
+visible = false
 texture = ExtResource("1_iplyg")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1776291343]

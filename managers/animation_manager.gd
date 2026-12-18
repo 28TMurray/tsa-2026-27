@@ -2,6 +2,7 @@ extends Node
 
 signal animations_finished
 
+const default_move_time := 2.0/30.0
 var queue_size = 0
 var animating: 
 	get():

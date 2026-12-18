@@ -8,11 +8,14 @@ enum AllowsMoveStatus { ALLOW, NONEXISTENT, DENY }
 @export var starting_direction := Directions.TOP
 @export var jump_cast_tiles := 50
 @export var can_jump := true
+@export var can_hold := true
 
 @export_group("nodes")
 @export var tile_map_layer: TileMapLayer
 @export var box_manager: BoxManager
 @export var button_door_manager: ButtonDoorManager
+@export var normal_animated_sprite: AnimatedSprite2D
+@export var corner_animated_sprite: AnimatedSprite2D
 
 @onready var attached_direction = starting_direction
 @onready var attached_position: Vector2i = attached_starting_position
@@ -33,11 +36,21 @@ var attached_rotation: float:
 		return 0.0
 
 var action_buffer: Array[Callable]
+var held_box: Box
+var last_horizontal_direction := 1
+var pending_push_box: Box
+var pending_push_direction := Vector2i.ZERO
+
+
+func _process(_delta: float) -> void:
+	update_held_box()
+
 
 func _ready() -> void:
 	assert(button_door_manager, "Need to set button/door manager")
 	assert(tile_map_layer, "Need to set environment tile map layer")
 	assert(box_manager, "Need to set the box manager layer")
+	box_manager.button_door_manager = button_door_manager
 	position = attached_local_position
 	rotation = attached_rotation
 	if button_door_manager != null and not Engine.is_editor_hint():
@@ -46,7 +59,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var action: Callable
-	if event.is_action_pressed("jump") and can_jump:
+	if event.is_action_pressed("jump") and can_jump and is_holding_box() == false:
 		action = try_jump
 	elif event.is_action_pressed("right"):
 		action = try_horizontal_move.bind(1)
@@ -58,8 +71,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		
 	if not AnimationManager.animating:
 		pop_buffers()
-	
-		
+
+
+func update_held_box() -> void:
+	if not Input.is_action_pressed("hold") or not can_hold:
+		held_box = null
+		return
+
+	if is_instance_valid(held_box) or AnimationManager.animating:
+		return
+
+	var preferred_offset := Vector2(last_horizontal_direction, 0)
+	for offset in [preferred_offset, -preferred_offset]:
+		var candidate := box_manager.get_box_at(get_rotated_tile_position(offset))
+		if candidate != null:
+			held_box = candidate
+			return
+
+
+func is_holding_box() -> bool:
+	return Input.is_action_pressed("hold") and is_instance_valid(held_box)
+
+
 func pop_buffers():
 	if action_buffer.is_empty():
 		return
@@ -68,7 +101,7 @@ func pop_buffers():
 	action_buffer.pop_front().call()
 
 	# Queue the animation
-	AnimationManager.queue_move(self, attached_local_position, 0.1, 0)
+	AnimationManager.queue_move(self, attached_local_position, AnimationManager.default_move_time, 0)
 
 	# After effects of the move
 	AnimationManager.animations_finished.connect(
@@ -81,8 +114,15 @@ func pop_buffers():
 		CONNECT_ONE_SHOT
 	)
 	
-
+# This is like 75% AI generated slop that keeps polluting
+# the class with a bunch of functions that i dont care to
+# wrap my head around right now. i apologize probably me
+# in a month or something
 func try_horizontal_move(horizontal_direction: int) -> void:
+	update_held_box()
+	pending_push_box = null
+	pending_push_direction = Vector2i.ZERO
+
 	var forward_offset := Vector2(horizontal_direction, 0)
 	var down_forward_offset := Vector2(horizontal_direction, 1)
 	var down_offset := Vector2(0, 1)
@@ -90,33 +130,135 @@ func try_horizontal_move(horizontal_direction: int) -> void:
 	var forward_turn := 3 * PI / 2 if horizontal_direction == 1 else PI / 2
 	# Vice-versa
 	var down_turn := PI / 2 if horizontal_direction == 1 else 3 * PI / 2
+	var old_position := attached_position
+	var holding_box := held_box if is_holding_box() else null
 
-	# they shouldnt give me the copy/paste buttons if they didnt want me to use them
-	# (id do this in a loop if i didnt only have three)
-	var status: AllowsMoveStatus
-	
-	status = tile_allows_move(forward_offset, forward_turn)
+	var status := tile_allows_move(forward_offset, forward_turn)
 	if status == AllowsMoveStatus.DENY:
 		return
 	elif status == AllowsMoveStatus.ALLOW:
+		if holding_box != null:
+			if not held_box_corner_is_clear(false, horizontal_direction):
+				return
+			var box_offset := holding_box.tile_position - old_position
+			var box_target := old_position + box_offset
+			if not move_held_box_to(holding_box, box_target):
+				return
 		attached_direction = get_rotated_direction(forward_turn)
+		record_horizontal_success(horizontal_direction)
 		return
 
 	status = tile_allows_move(down_forward_offset, 0.0)
 	if status == AllowsMoveStatus.DENY:
 		return
 	elif status == AllowsMoveStatus.ALLOW:
+		if holding_box != null:
+			var move_offset := rotate_grid_offset(forward_offset)
+			if box_is_in_front(holding_box, horizontal_direction):
+				if not push_held_box_forward(holding_box, move_offset):
+					return
+			elif box_is_above_blob(holding_box):
+				if not move_held_box_by(holding_box, move_offset):
+					return
+			else:
+				if not move_held_box_to(holding_box, old_position):
+					return
+		if not commit_pending_box_push():
+			return
 		attached_position += rotate_grid_offset(forward_offset)
 		attached_direction = get_rotated_direction(0.0)
+		record_horizontal_success(horizontal_direction)
 		return
 
 	status = tile_allows_move(down_offset, down_turn)
 	if status == AllowsMoveStatus.DENY:
 		return
 	elif status == AllowsMoveStatus.ALLOW:
-		attached_position += rotate_grid_offset(down_forward_offset)
-		attached_direction = get_rotated_direction(down_turn)
-		return
+		var next_position := old_position + rotate_grid_offset(down_forward_offset)
+		var next_direction := get_rotated_direction(down_turn)
+		if holding_box != null:
+			if not held_box_corner_is_clear(true, horizontal_direction):
+				return
+			var box_offset := holding_box.tile_position - old_position
+			var box_target := next_position + box_offset
+			if not move_held_box_to(holding_box, box_target):
+				return
+		if not commit_pending_box_push():
+			return
+		attached_position = next_position
+		attached_direction = next_direction
+		record_horizontal_success(horizontal_direction)
+
+
+func record_horizontal_success(horizontal_direction: int) -> void:
+	if not is_holding_box():
+		last_horizontal_direction = horizontal_direction
+
+
+func commit_pending_box_push() -> bool:
+	if pending_push_box == null:
+		return true
+	if not is_instance_valid(pending_push_box):
+		pending_push_box = null
+		return false
+
+	var push_status := box_manager.try_push_box(pending_push_box, pending_push_direction)
+	pending_push_box = null
+	return push_status == AllowsMoveStatus.NONEXISTENT
+
+
+func box_is_in_front(box: Box, horizontal_direction: int) -> bool:
+	var expected_position := attached_position + rotate_grid_offset(Vector2(horizontal_direction, 0))
+	return box.tile_position == expected_position
+
+
+func box_is_above_blob(box: Box) -> bool:
+	return box.tile_position == attached_position + rotate_grid_offset(Vector2(0, -1))
+
+
+func held_box_corner_is_clear(is_outer_corner: bool, horizontal_direction: int) -> bool:
+	if not is_holding_box():
+		return true
+
+	var box_local_offset := Vector2(held_box.tile_position - attached_position)
+	box_local_offset = box_local_offset.rotated(-attached_rotation).round()
+	if is_outer_corner and is_equal_approx(box_local_offset.y, 0.0):
+		if box_local_offset.x * horizontal_direction < 0:
+			return false
+
+	if is_outer_corner:
+		var forward_position := held_box.tile_position + rotate_grid_offset(Vector2(horizontal_direction, 0))
+		var forward_down_position := held_box.tile_position + rotate_grid_offset(Vector2(horizontal_direction, 1))
+		return is_box_destination_clear(forward_position, held_box) and is_box_destination_clear(forward_down_position, held_box)
+
+	var above_box_position := held_box.tile_position + rotate_grid_offset(Vector2(0, -1))
+	return is_box_destination_clear(above_box_position, held_box)
+
+
+func is_box_destination_clear(tile_position: Vector2i, moving_box: Box) -> bool:
+	if tile_map_layer.get_cell_tile_data(tile_position) != null:
+		return false
+	if button_door_manager != null and button_door_manager.get_closed_game_door_at(tile_position) != null:
+		return false
+	var box_at_destination := box_manager.get_box_at(tile_position)
+	return box_at_destination == null or box_at_destination == moving_box
+
+
+func move_held_box_to(box: Box, tile_position: Vector2i) -> bool:
+	if box.tile_position == tile_position:
+		return true
+	if not is_box_destination_clear(tile_position, box):
+		return false
+	box_manager.set_box_position(box, tile_position)
+	return true
+
+
+func move_held_box_by(box: Box, movement_offset: Vector2i) -> bool:
+	return box_manager.try_move_held_box_one_tile(box, movement_offset)
+
+
+func push_held_box_forward(box: Box, movement_offset: Vector2i) -> bool:
+	return box_manager.try_move_held_box_one_tile(box, movement_offset)
 
 		
 func try_jump() -> void:
@@ -146,8 +288,7 @@ func try_jump() -> void:
 func tile_allows_move(move_position: Vector2, angle_delta: float) -> AllowsMoveStatus:
 	var world_tile_position := get_rotated_tile_position(move_position)
 	if button_door_manager != null and button_door_manager.get_closed_game_door_at(world_tile_position) != null:
-		# A closed game door acts like an environment surface on every side.
-		return AllowsMoveStatus.ALLOW
+		return AllowsMoveStatus.DENY
 
 	var tile_data := tile_map_layer.get_cell_tile_data(world_tile_position)
 	if not tile_data == null:
@@ -167,10 +308,17 @@ func tile_allows_move(move_position: Vector2, angle_delta: float) -> AllowsMoveS
 		return AllowsMoveStatus.ALLOW
 
 	var push_direction := rotate_grid_offset(move_position).sign()
+	if box == held_box and is_holding_box():
+		return box_manager.can_move_held_box_one_tile(box, push_direction)
+
 	if box_manager.box_should_be_surface(box, push_direction, false):
 		return AllowsMoveStatus.ALLOW
 
-	return box_manager.try_push_box(box, push_direction)
+	var push_status := box_manager.can_push_box(box, push_direction)
+	if push_status == AllowsMoveStatus.NONEXISTENT:
+		pending_push_box = box
+		pending_push_direction = push_direction
+	return push_status
 
 		
 func get_rotated_tile_position(check_offset: Vector2) -> Vector2i:

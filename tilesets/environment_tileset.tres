@@ -1,0 +1,45 @@
+[gd_resource type="TileSet" format=3 uid="uid://c3lg8qvpw0shw"]
+
+[ext_resource type="Texture2D" uid="uid://cfps1wbwivjig" path="res://tilesets/platforms.png" id="1_45pbk"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_em5ns"]
+texture = ExtResource("1_45pbk")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+0:0/0/custom_data_1 = true
+0:0/0/custom_data_2 = true
+0:0/0/custom_data_3 = true
+1:0/0 = 0
+1:0/0/custom_data_0 = true
+2:0/0 = 0
+2:0/0/custom_data_1 = true
+3:0/0 = 0
+3:0/0/custom_data_2 = true
+4:0/0 = 0
+4:0/0/custom_data_3 = true
+0:1/0 = 0
+0:1/0/custom_data_0 = true
+0:1/0/custom_data_1 = true
+1:1/0 = 0
+1:1/0/custom_data_1 = true
+1:1/0/custom_data_2 = true
+2:1/0 = 0
+2:1/0/custom_data_2 = true
+2:1/0/custom_data_3 = true
+3:1/0 = 0
+3:1/0/custom_data_0 = true
+3:1/0/custom_data_3 = true
+4:1/0 = 0
+
+[resource]
+tile_size = Vector2i(128, 128)
+custom_data_layer_0/name = "top"
+custom_data_layer_0/type = 1
+custom_data_layer_1/name = "right"
+custom_data_layer_1/type = 1
+custom_data_layer_2/name = "down"
+custom_data_layer_2/type = 1
+custom_data_layer_3/name = "left"
+custom_data_layer_3/type = 1
+sources/0 = SubResource("TileSetAtlasSource_em5ns")

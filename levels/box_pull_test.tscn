@@ -1,0 +1,38 @@
+[gd_scene format=4 uid="uid://byo67t0s74u3w"]
+
+[ext_resource type="Script" uid="uid://dbsugyc02ny7l" path="res://managers/button_door_manager.gd" id="1_ggx4k"]
+[ext_resource type="TileSet" uid="uid://3b31lkbraq4g" path="res://entities/box/box_tile_set.tres" id="2_5n3l3"]
+[ext_resource type="Script" uid="uid://wwehfkf3pbru" path="res://managers/box_manager.gd" id="3_tsshg"]
+[ext_resource type="TileSet" uid="uid://c3lg8qvpw0shw" path="res://tilesets/environment_tileset.tres" id="4_0mb5v"]
+[ext_resource type="PackedScene" uid="uid://b10ahgpmt1ms8" path="res://entities/blob/blob.tscn" id="5_qma7w"]
+
+[node name="level" type="Node2D" unique_id=1200247383]
+metadata/_edit_vertical_guides_ = [-64.0]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1103772359]
+zoom = Vector2(0.39, 0.39)
+
+[node name="ButtonDoorManager" type="Node" parent="." unique_id=966172658 node_paths=PackedStringArray("environment_layer")]
+script = ExtResource("1_ggx4k")
+environment_layer = NodePath("../environment_tile_layer")
+metadata/_custom_type_script = "uid://dbsugyc02ny7l"
+
+[node name="box_tile_layer" type="TileMapLayer" parent="." unique_id=922941218 node_paths=PackedStringArray("environment_tile_layer")]
+z_index = 1
+tile_map_data = PackedByteArray("AAD8/wAAAAAAAAAAAQACAAIAAAAAAAAAAQAFAAAAAAAAAAAAAQAAAAEAAAAAAAAAAQA=")
+tile_set = ExtResource("2_5n3l3")
+script = ExtResource("3_tsshg")
+environment_tile_layer = NodePath("../environment_tile_layer")
+edge_search_limit = 50
+
+[node name="environment_tile_layer" type="TileMapLayer" parent="." unique_id=845160348]
+tile_map_data = PackedByteArray("AAAAAAMAAAAAAAAAAAABAAMAAAAAAAAAAAACAAMAAAAAAAAAAAADAAMAAAAAAAAAAAAEAAMAAAAAAAAAAAAEAAIAAAAAAAAAAAAEAAEAAAAAAAAAAAAEAAAAAAAAAAAAAAAEAP//AAAAAAAAAAAEAP7/AAAAAAAAAAAEAP3/AAAAAAAAAAADAP3/AAAAAAAAAAD//wMAAAAAAAAAAAD+/wMAAAAAAAAAAAD9/wMAAAAAAAAAAAD8/wMAAAAAAAAAAAD7/wMAAAAAAAAAAAD7/wIAAAAAAAAAAAD7/wEAAAAAAAAAAAD7/wAAAAAAAAAAAAD7////AAAAAAAAAAD7//7/AAAAAAAAAAD7//3/AAAAAAAAAAD8//3/AAAAAAAAAAACAP3/AAAAAAAAAAD9//3/AAAAAAAAAAD9/wAAAAAAAAAAAAA=")
+tile_set = ExtResource("4_0mb5v")
+
+[node name="blob" parent="." unique_id=144153427 node_paths=PackedStringArray("tile_map_layer", "box_manager", "button_door_manager") instance=ExtResource("5_qma7w")]
+z_index = 2
+position = Vector2(8, 40)
+attached_starting_position = Vector2i(2, -4)
+tile_map_layer = NodePath("../environment_tile_layer")
+box_manager = NodePath("../box_tile_layer")
+button_door_manager = NodePath("../ButtonDoorManager")
