@@ -44,7 +44,6 @@ func box_should_be_surface(box: Box, push_direction: Vector2i, is_being_walked_o
 
 # wow this is horrid and overcomplicated. Thanks AI.
 # TODO clean this up some other time
-# TODO 2: separate try_push_box into queue and commit steps for player movement
 func try_push_box(box: Box, push_direction: Vector2i) -> Blob.AllowsMoveStatus:
 	# Gather the line of boxes in the push direction. Side-adjacent boxes are
 	# deliberately excluded: they are not part of this push.
@@ -94,22 +93,28 @@ func stack_boxes_for_jump(
 	jump_direction: Vector2i
 ) -> Vector2i:
 	var boxes_between: Array[Box] = []
+	var boxes_distances: PackedInt32Array
 	var distance := 1
 	var candidate_position := player_position + jump_direction
 	while candidate_position != wall_position:
 		var box := get_box_at(candidate_position)
 		if box != null:
-			boxes_between.append(box)
+			boxes_between.push_back(box)
+			boxes_distances.push_back(distance)
 		distance += 1
 		candidate_position = player_position + jump_direction * distance
 
-	# The last box encountered is nearest the wall and becomes the bottom of
-	# the line; the player occupies the remaining position at its end.
-	for stack_index in range(boxes_between.size()):
-		var box_index := boxes_between.size() - 1 - stack_index
-		var target_position := wall_position - jump_direction * (stack_index + 1)
-		set_box_position(boxes_between[box_index], target_position)
+	var player_distance = distance - 1 - boxes_between.size()
 
+	for stack_index in range(boxes_between.size()):
+		var target_position := wall_position - jump_direction * (boxes_between.size() - stack_index)
+		# calculate delay and travel time
+		var delay_distance = boxes_distances[stack_index] - 1 - stack_index
+		var delay_time = (delay_distance as float)/player_distance * 0.1
+		var travel_time = 0.1 - delay_time
+		set_box_position(boxes_between[stack_index], target_position, travel_time, delay_time)
+
+	# player ends up at the end of the stack
 	return wall_position - jump_direction * (boxes_between.size() + 1)
 
 
@@ -212,6 +217,6 @@ func box_at_planned_position(
 	return false
 
 
-func set_box_position(box: Box, tile_position: Vector2i) -> void:
+func set_box_position(box: Box, tile_position: Vector2i, time := 0.1, delay := 0.0) -> void:
 	box.tile_position = tile_position
-	box.position = map_to_local(tile_position)
+	AnimationManager.queue_move(box, map_to_local(tile_position), time, delay)

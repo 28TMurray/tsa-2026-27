@@ -49,7 +49,6 @@ custom_data_layer_3/type = 1
 sources/0 = SubResource("TileSetAtlasSource_0xm2m")
 
 [node name="Node2D" type="Node2D" unique_id=1200247383]
-script = ExtResource("1_7mycd")
 metadata/_edit_vertical_guides_ = [-64.0]
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1103772359]
@@ -73,7 +72,7 @@ direction = 2
 
 [node name="box_tile_layer" type="TileMapLayer" parent="." unique_id=922941218 node_paths=PackedStringArray("environment_tile_layer")]
 z_index = 1
-tile_map_data = PackedByteArray("AAACAAAAAAAAAAAAAQADAAAAAAAAAAAAAQAEAAAAAAAAAAAAAQAFAAAAAAAAAAAAAQD9/wAAAAAAAAAAAQD7/wAAAAAAAAAAAQD5/wAAAAAAAAAAAQD+/wUAAAAAAAAAAQADAAYAAAAAAAAAAQAEAAYAAAAAAAAAAQAFAAYAAAAAAAAAAQD9/wMAAAAAAAAAAQD9/wIAAAAAAAAAAQA=")
+tile_map_data = PackedByteArray("AAACAAAAAAAAAAAAAQADAAAAAAAAAAAAAQAEAAAAAAAAAAAAAQAFAAAAAAAAAAAAAQD9/wAAAAAAAAAAAQD+/wUAAAAAAAAAAQADAAYAAAAAAAAAAQAEAAYAAAAAAAAAAQAFAAYAAAAAAAAAAQD9/wMAAAAAAAAAAQD9/wIAAAAAAAAAAQD6/wAAAAAAAAAAAQD8/wAAAAAAAAAAAQD5/wAAAAAAAAAAAQA=")
 tile_set = ExtResource("1_lquwl")
 script = ExtResource("2_7mycd")
 environment_tile_layer = NodePath("../environment_tile_layer")

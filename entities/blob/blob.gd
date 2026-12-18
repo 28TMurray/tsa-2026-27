@@ -32,8 +32,7 @@ var attached_rotation: float:
 				return 3 * PI / 2
 		return 0.0
 
-var move_buffer: Array[Vector2]
-var direction_buffer: Array[Directions]
+var action_buffer: Array[Callable]
 
 func _ready() -> void:
 	assert(button_door_manager, "Need to set button/door manager")
@@ -46,30 +45,42 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if AnimationManager.animating: return
-
-	var handled_action := false
+	var action: Callable
 	if event.is_action_pressed("jump") and can_jump:
-		try_jump()
-		handled_action = true
+		action = try_jump
 	elif event.is_action_pressed("right"):
-		try_horizontal_move(1)
-		handled_action = true
+		action = try_horizontal_move.bind(1)
 	elif event.is_action_pressed("left"):
-		try_horizontal_move(-1)
-		handled_action = true
+		action = try_horizontal_move.bind(-1)
 
-	if handled_action:
-		button_door_manager.check_button_states(attached_position, box_manager.boxes)
-		button_door_manager.win_if_on_door_at(attached_position, attached_direction)
-
-	AnimationManager.queue_move(self, attached_local_position, 0.1, 0)
-	AnimationManager.animations_finished.connect(func(): rotation = attached_rotation, CONNECT_ONE_SHOT)
-
+	if action and action_buffer.size() < 2:
+		action_buffer.push_back(action)
+		
+	if not AnimationManager.animating:
+		pop_buffers()
+	
+		
 func pop_buffers():
-	assert(move_buffer.size() == direction_buffer.size(), "Move and direction buffers got mismatched")
-	var move: Vector2 = move_buffer.pop_back()
-	var direction: Directions = direction_buffer.pop_back()
+	if action_buffer.is_empty():
+		return
+
+	# Do the action and all its side effects
+	action_buffer.pop_front().call()
+
+	# Queue the animation
+	AnimationManager.queue_move(self, attached_local_position, 0.1, 0)
+
+	# After effects of the move
+	AnimationManager.animations_finished.connect(
+		func():
+			rotation = attached_rotation
+			button_door_manager.check_button_states(attached_position, box_manager.boxes)
+			button_door_manager.win_if_on_door_at(attached_position, attached_direction)
+			# Continue to the next action
+			pop_buffers(),
+		CONNECT_ONE_SHOT
+	)
+	
 
 func try_horizontal_move(horizontal_direction: int) -> void:
 	var forward_offset := Vector2(horizontal_direction, 0)
@@ -113,9 +124,7 @@ func try_jump() -> void:
 		var jump_offset := Vector2(0, -tile_distance)
 		var wall_position := get_rotated_tile_position(jump_offset)
 		var wall_data := tile_map_layer.get_cell_tile_data(wall_position)
-		var closed_door: GameDoor
-		if button_door_manager != null:
-			closed_door = button_door_manager.get_closed_game_door_at(wall_position)
+		var closed_door = button_door_manager.get_closed_game_door_at(wall_position)
 		if wall_data == null and closed_door == null:
 			continue
 		if closed_door == null and not tile_allows_direction(PI, wall_data):
@@ -173,7 +182,7 @@ func tile_allows_direction(angle_delta: float, tile_data: TileData) -> bool:
 	return bool(tile_data.get_custom_data(direction_string))
 
 
-func get_rotated_direction(angle_delta: float) -> int:
+func get_rotated_direction(angle_delta: float) -> Directions:
 	var world_direction := direction_from_angle(angle_delta + attached_rotation)
 	match world_direction:
 		Vector2i.UP:
